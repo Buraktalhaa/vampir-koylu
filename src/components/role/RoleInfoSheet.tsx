@@ -66,7 +66,7 @@ export function RoleInfoSheet({ roleId, visible, onClose }: Props) {
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: space[3] },
   headText: { flex: 1, gap: space[1] },
-  tip: { padding: space[3], borderRadius: radius.sm, backgroundColor: colors.surface1 },
+  tip: { padding: space[4], borderRadius: radius.md, borderWidth: 2, borderColor: colors.line, backgroundColor: colors.surface1 },
   abilities: { gap: space[2] },
-  ability: { gap: space[1], padding: space[3], borderRadius: radius.sm, borderWidth: 1, borderColor: colors.line },
+  ability: { gap: space[2], padding: space[4], borderRadius: radius.md, borderWidth: 2, borderColor: colors.line },
 });

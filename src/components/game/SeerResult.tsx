@@ -42,8 +42,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: space[4],
     paddingVertical: space[8],
-    borderRadius: radius.lg,
-    borderWidth: 1,
+    borderRadius: radius.md,
+    borderWidth: 2,
     borderColor: phases.night.border,
     backgroundColor: phases.night.surface,
   },
@@ -55,6 +55,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: space[5],
     paddingVertical: space[3],
     borderRadius: radius.pill,
-    borderWidth: 1,
+    borderWidth: 1.5,
   },
 });

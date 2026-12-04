@@ -14,7 +14,8 @@ Değişiklikler görünmüyorsa önbelleği temizle: `npx expo start --clear`.
 
 ## Testler
 
-Oyun kurallarının (karakterler, oylama, kazanma, kurulum, çeviriler) doğru çalıştığını kontrol eden birim testleri.
+Oyun kurallarının (karakterler, oylama, kazanma, kurulum, çeviriler) doğru çalıştığını kontrol eden birim testleri ve
+bütün ekranların gerçek oyun durumlarıyla hatasız açıldığını kontrol eden ekran testleri.
 
 ```bash
 npm test             # tüm testleri bir kez çalıştırır
@@ -35,8 +36,12 @@ npx jest -t "Şifacı"                   # adında "Şifacı" geçen testler
 | `__tests__/events-test.ts` | Oyun sonu özetindeki olay kaydı |
 | `__tests__/setup-test.ts` | Rol dağılımı (rastgele / sabit / karışık) ve kurulum hataları |
 | `__tests__/i18n-test.ts` | Her dilde tüm karakter ve yetenek metinlerinin eksiksiz olması |
+| `__tests__/portraits-test.ts` | Her karakterin portresinin var olması ve çizim kurallarına uyması |
+| `__tests__/avatars-test.ts` | Aynı oyunda oyunculara farklı avatar dağıtılması |
+| `__tests__/screens-test.tsx` | Bütün sayfalar, 15 karakterin gece sırası ve oyunun her aşaması render edilir; çökme ya da konsol hatası olmamalı |
 
-Ortak test yardımcısı `test-utils/game.ts` içinde: rolleri sırayla dağıtarak (rastgelelik olmadan) oyun kurar.
+Ortak test yardımcıları `test-utils/` içinde: `game.ts` rolleri sırayla dağıtarak (rastgelelik olmadan) oyun kurar,
+`render.tsx` bir ekranı uygulamanın sağlayıcılarıyla render eder ve konsol hatasında testi düşürür.
 
 Yeni bir karakter ekledikten sonra `npm test` çalıştır: eski kurallar bozulduysa ya da yeni karakterin çevirisi eksikse testler hata verir.
 
@@ -98,6 +103,7 @@ dosyası yalnızca oyun motorunun dışından kullanılır (döngüsel import ol
 | `src/components/icons/` | Lucide'da olmayan özel ikonlar (ör. yarasa) |
 | `src/i18n/` | Dil desteği: `types.ts` (metin yapısı), `locales/tr.ts`, `locales/en.ts` |
 | `src/store/` | Kurulum taslağı ve devam eden oyunun kaydı |
+| `src/navigation/` | Gezinme yardımcıları (geri, ana menü, oyunu / kurulumu aç); ana menü yığının dibinde kalır |
 | `src/theme/` | Tasarım token'ları, faz bağlamı, takım görselleri, portreler ve çizimler (`*.generated.ts` dosyaları betikle üretilir, elle düzenlenmez) |
 | `assets/portraits/` | Karakter portreleri (SVG, `#TEAM` = takım rengi yer tutucusu) |
 | `assets/art/` | Sahneler (menü, 6 gece, 3 gündüz), dramatik anlar, takım amblemleri, oyuncu avatarları, logo (SVG) |
@@ -117,7 +123,7 @@ Dışarıdan yalnızca yaygın ve köklü kütüphaneler kullanılır; küçük 
 | `@expo-google-fonts/*` | Cinzel, Karla, Pirata One fontları |
 | `lucide-react-native` | İkon seti |
 | `react-native-reanimated` | Hareket: kukla parçaları, faz geçişi, basma, giriş animasyonları (hareket azaltma ayarına uyar) |
-| `expo-audio` | Müzik ve ses efektleri (sesler projede kodla üretildi, bkz. `assets/audio/LICENSES.md`) |
-| `jest`, `jest-expo` (geliştirme) | Testler |
+| `expo-audio` | Müzik ve ses efektleri (kodla üretilen ve CC0 kayıtlarla karıştırılan sesler, bkz. `assets/audio/LICENSES.md`; betikler `scripts/synth-audio.py`, `scripts/build-mixed-audio.py`) |
+| `jest`, `jest-expo`, `react-test-renderer` (geliştirme) | Birim ve ekran testleri |
 
 Yeni paket eklemeden önce: bu iş birkaç satırla yazılabiliyorsa yazılır. Paket gerekiyorsa `npx expo install <paket>` ile eklenir.

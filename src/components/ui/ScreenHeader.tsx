@@ -1,8 +1,8 @@
-import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { goBack } from '@/navigation/routes';
 import { AppText } from '@/components/ui/AppText';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { colors, space, touch } from '@/theme/tokens';
@@ -17,7 +17,7 @@ type Props = {
   onBack?: () => void;
 };
 
-export function ScreenHeader({ title, right, step, stepLabel, onBack = () => router.back() }: Props) {
+export function ScreenHeader({ title, right, step, stepLabel, onBack = goBack }: Props) {
   const { language } = useLanguage();
   return (
     <View style={styles.row}>

@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { BookOpen, ChevronRight, Settings } from 'lucide-react-native';
+import { BookOpen, ChevronRight, CircleHelp, Settings } from 'lucide-react-native';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Logo } from '@/components/art/Logo';
@@ -34,6 +34,7 @@ export default function MainMenu() {
             />
           ) : null}
           <Button label={t.menu.newGame} onPress={() => router.push('/new-game')} />
+          <Button label={t.howTo.menu} icon={CircleHelp} variant="tertiary" onPress={() => router.push('/how-to-play')} />
           <View style={styles.row}>
             <View style={styles.flex}>
               <Button label={t.menu.roles} icon={BookOpen} variant="tertiary" onPress={() => router.push('/roles')} />

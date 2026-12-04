@@ -53,10 +53,10 @@ export const en: Translation = {
     },
     healer: {
       name: 'Healer',
-      tip: "Each night you protect one player; they can't be killed that night by the vampires or the Death Curse. You can protect yourself. You can't protect the same person two nights in a row, but after a night's break you can again.",
+      tip: "Each night you protect one player; they can't be killed that night by the vampires or the Death Curse. You may protect the same person night after night. You can protect yourself only once per game, so save it.",
       description:
-        'Each night you protect one player, yourself included. You cannot protect the same person two nights in a row.',
-      abilities: { heal: { name: 'Heal', prompt: 'Who will you protect tonight?', description: 'Protects one player from attacks that night. You can protect yourself.' } },
+        'Each night you protect one player. You may protect the same person night after night; yourself only once.',
+      abilities: { heal: { name: 'Heal', prompt: 'Who will you protect tonight?', description: 'Protects one player from attacks that night. You can protect yourself once per game.' } },
     },
     avenger: {
       name: 'Avenger',
@@ -137,6 +137,74 @@ export const en: Translation = {
     roles: 'Characters',
     settings: 'Settings',
   },
+  howTo: {
+    title: 'How to Play',
+    menu: 'How to play',
+    intro: 'A hide-and-accuse game played on one phone, passed from hand to hand. At night the vampires hunt; by day the village tries to find them.',
+    sections: {
+      goal: {
+        title: 'Goal',
+        items: [
+          'Village: find and hang every vampire among you.',
+          'Vampires: equal or outnumber the villagers.',
+          'Neutral roles chase their own win condition (e.g. the Jester wants to be hanged).',
+        ],
+      },
+      setup: {
+        title: 'Setup',
+        items: [
+          'Enter the players in seating order; the phone travels in this order.',
+          'Choose the characters: a fixed number, a random range or "None". Classic Mode is a ready-made start.',
+          'In the settings, choose the voting style, whether a dead player\'s role is revealed and whether abilities are used on the first night.',
+        ],
+      },
+      night: {
+        title: 'Night',
+        items: [
+          'The phone goes to each player in turn. Whoever is named takes it; everyone else looks away.',
+          'You see your role; if you have an ability you pick a target, otherwise you answer a short question. Everyone stays on the screen about the same time, so nobody can be read by their speed.',
+          'The vampires know each other and choose the victim together.',
+        ],
+      },
+      morning: {
+        title: 'Morning',
+        items: [
+          'The phone goes in the middle. Who died in the night (or that nobody did) is announced.',
+          'Dead players no longer talk or vote.',
+        ],
+      },
+      discussion: {
+        title: 'Discussion',
+        items: [
+          'While the timer runs, everyone shares suspicions, may lie and may claim a role.',
+          'You can add time or end early. If first-night abilities are off, day one is only for introductions, without a vote.',
+        ],
+      },
+      vote: {
+        title: 'Voting',
+        items: [
+          'In a secret vote the phone is passed around; in an open vote the votes each player received are entered in the middle.',
+          'The player with the most votes is hanged. On a tie, nobody is.',
+          'Then a new night begins.',
+        ],
+      },
+      win: {
+        title: 'Game over',
+        items: [
+          'The village wins when the last vampire dies; the vampires win when they equal the villagers.',
+          'At the end everyone\'s role and what happened each night are shown.',
+        ],
+      },
+      tips: {
+        title: 'Tips',
+        items: [
+          'See what every character does in Characters; during the game it opens with ⓘ.',
+          'The in-game ⚙️ menu lets you mute, restart or quit.',
+          'If the app closes, the game continues where it left off.',
+        ],
+      },
+    },
+  },
   appSettings: {
     title: 'Settings',
     language: 'Language',
@@ -170,6 +238,7 @@ export const en: Translation = {
     teamVote: 'Team vote',
     noTarget: 'No target',
     self: 'Self allowed',
+    selfLimit: (n) => (n === 1 ? 'Self once' : `Self ${n} times`),
     noRepeat: 'No repeat target',
     effects: { protect: 'Protection', protectAll: 'Protection', guard: 'Sacrifice', visit: 'Visit', kill: 'Kill', investigate: 'Info', compare: 'Comparison', revive: 'Revival', mark: 'Mark' },
   },
@@ -338,6 +407,7 @@ export const en: Translation = {
     skip: 'Skip tonight',
     usesLeft: (n) => (n > 0 ? `${n} left` : 'Used'),
     protectedLastNight: 'Protected last night',
+    selfUsed: 'Already used',
     teammate: 'Teammate',
     died: (name) => `${name} died`,
     nobodyDied: 'Nobody died tonight.',

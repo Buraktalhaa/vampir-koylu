@@ -2,7 +2,7 @@ import { createAudioPlayer, setAudioModeAsync, type AudioPlayer } from 'expo-aud
 
 /**
  * Müzik ve ses efektleri. Uygulama boyunca tek örnek; React'ten bağımsız çalışır.
- * Sesler kodla üretildi (scripts/synth-audio.py), telifsiz — bkz. assets/audio/LICENSES.md.
+ * Sesler kodla üretildi ya da CC0 kayıtlarla karıştırıldı (scripts/synth-audio.py, scripts/build-mixed-audio.py) — bkz. assets/audio/LICENSES.md.
  */
 const MUSIC = {
   menu: require('@assets/audio/menu.m4a'),
@@ -11,13 +11,39 @@ const MUSIC = {
 } as const;
 
 const SOUNDS = {
+  /** Oylama başlıyor: tek derin çan vuruşu. */
   vote: require('@assets/audio/vote.m4a'),
+  /** Biri asıldı: kapak düşer, ip gıcırdar. */
+  hanged: require('@assets/audio/hanged.m4a'),
+  /** Tartışma bitmek üzere: kalemle masaya vurup "silence please". */
+  silence: require('@assets/audio/silence.m4a'),
+  /** Telefon devri: kapı gıcırtısı. */
+  door: require('@assets/audio/door.m4a'),
+  /** Gizli oylama: oy verildi / pas geçildi. */
+  cast: require('@assets/audio/cast.m4a'),
+  pass: require('@assets/audio/pass.m4a'),
+  /** Sabah: gece biri öldü (cenaze çanı + uzak çığlık). */
+  morningDeath: require('@assets/audio/morning-death.m4a'),
+  /** Sabah: kimse ölmedi (horoz). */
+  morningSafe: require('@assets/audio/morning-safe.m4a'),
 } as const;
 
 export type MusicTrack = keyof typeof MUSIC;
 export type SoundName = keyof typeof SOUNDS;
 
 const MUSIC_VOLUME = 0.45;
+/** Müzik susarken (ör. oylama başladı) kalabalığın yavaşça kısılma süresi. */
+const FADE_TO_SILENCE_MS = 4000;
+const FADE_STEP_MS = 50;
+
+/**
+ * Konuşmayı bastırmasın diye kısılan parçalar: başta `afterMs` boyunca tam seste, sonra `fadeMs` içinde `to` oranına iner.
+ * Gündüz kalabalığı ilk 5 sn duyulur, sonra arka planda kalır (tartışanlar birbirini duysun).
+ */
+const DUCK: Partial<Record<MusicTrack, { afterMs: number; fadeMs: number; to: number }>> = {
+  // Birden gitmiş gibi duyulmasın: 4 sn'de yumuşakça yaklaşık %40'a iner, arkada duyulmaya devam eder.
+  day: { afterMs: 5000, fadeMs: 4000, to: 0.4 },
+};
 const SOUND_VOLUME = 0.9;
 
 const music: Partial<Record<MusicTrack, AudioPlayer>> = {};
@@ -46,12 +72,101 @@ function musicPlayer(track: MusicTrack): AudioPlayer {
   return player;
 }
 
+/**
+ * Oynatıcı yüklendiğinde `run` çalışır (yüklüyse hemen). Yüklenmemiş oynatıcıya gelen play() yok sayılabiliyor:
+ * gece müziği oyuna girerken ilk kez oluşturulup hemen çalınınca sessiz kalıyordu.
+ */
+function whenLoaded(player: AudioPlayer, run: () => void) {
+  if (player.isLoaded) {
+    run();
+    return;
+  }
+  const sub = player.addListener('playbackStatusUpdate', (status) => {
+    if (!status.isLoaded) return;
+    sub.remove();
+    run();
+  });
+}
+
+/** Ses seviyesi geçişleri ve kısılma zamanlayıcıları; parça değişince iptal edilir. */
+const ramps: Partial<Record<MusicTrack, ReturnType<typeof setInterval>>> = {};
+const ducks: Partial<Record<MusicTrack, ReturnType<typeof setTimeout>>> = {};
+/** Sessizliğe doğru kısılıp duracak parçalar (geri çağrılırsa kurtarılır). */
+const stopping = new Set<MusicTrack>();
+
+function cancel(track: MusicTrack) {
+  clearInterval(ramps[track]);
+  clearTimeout(ducks[track]);
+  delete ramps[track];
+  delete ducks[track];
+  stopping.delete(track);
+}
+
+/** Ses seviyesini o anki değerinden `target`'a `ms` içinde yumuşakça götürür; bitince `done` çalışır. */
+function ramp(track: MusicTrack, player: AudioPlayer, target: number, ms: number, done?: () => void) {
+  clearInterval(ramps[track]);
+  const from = player.volume;
+  const steps = Math.max(1, Math.round(ms / FADE_STEP_MS));
+  let step = 0;
+  ramps[track] = setInterval(() => {
+    step++;
+    player.volume = from + (target - from) * Math.min(1, step / steps);
+    if (step < steps) return;
+    clearInterval(ramps[track]);
+    delete ramps[track];
+    done?.();
+  }, FADE_STEP_MS);
+}
+
+/** Parça bir süre tam seste kalır, sonra konuşmayı bastırmayacak kadar kısılır (bkz. DUCK). */
+function scheduleDuck(track: MusicTrack, player: AudioPlayer) {
+  const duck = DUCK[track];
+  if (!duck) return;
+  ducks[track] = setTimeout(() => {
+    delete ducks[track];
+    if (current === track) ramp(track, player, MUSIC_VOLUME * duck.to, duck.fadeMs);
+  }, duck.afterMs);
+}
+
+/** Parçayı baştaki tam sesle başlatır (zaten çalıyorsa ve kısılmıyorsa olduğu gibi devam eder). */
+function start(track: MusicTrack) {
+  const player = musicPlayer(track);
+  whenLoaded(player, () => {
+    if (!musicEnabled || current !== track) return;
+    // Sabahtan tartışmaya geçişte olduğu gibi aynı parça sürüyorsa kısık haliyle devam eder.
+    if (player.playing && !stopping.has(track)) return;
+    cancel(track);
+    player.volume = MUSIC_VOLUME;
+    if (!player.playing) player.play();
+    scheduleDuck(track, player);
+  });
+}
+
+/** Parçayı o anki seviyesinden `ms` içinde susturur ve durdurur (oylama başlarken kalabalık yavaşça susar). */
+function fadeToSilence(track: MusicTrack, ms: number) {
+  const player = music[track];
+  if (!player?.playing || stopping.has(track)) return;
+  cancel(track);
+  stopping.add(track);
+  ramp(track, player, 0, ms, () => {
+    stopping.delete(track);
+    player.pause();
+    player.volume = MUSIC_VOLUME;
+  });
+}
+
 function sync() {
   audioReady().then(() => {
+    // Bütün parçalar önceden yüklenir; faz değişince geçiş beklemeden olur.
     for (const track of Object.keys(MUSIC) as MusicTrack[]) {
-      const shouldPlay = musicEnabled && track === current;
-      if (shouldPlay) musicPlayer(track).play();
-      else music[track]?.pause();
+      const player = musicPlayer(track);
+      if (musicEnabled && track === current) start(track);
+      else if (musicEnabled && current === null) fadeToSilence(track, FADE_TO_SILENCE_MS);
+      else {
+        cancel(track);
+        player.pause();
+        player.volume = MUSIC_VOLUME;
+      }
     }
   });
 }
@@ -70,20 +185,31 @@ export function setMusicEnabled(enabled: boolean) {
 
 export function setSoundsEnabled(enabled: boolean) {
   soundsEnabled = enabled;
+  if (enabled) preloadSounds();
 }
 
-/** Kısa ses efekti çalar (ör. oylama başladı). */
-export function playSound(name: SoundName) {
-  if (!soundsEnabled) return;
+function soundPlayer(name: SoundName): AudioPlayer {
   let player = sounds[name];
   if (!player) {
     player = createAudioPlayer(SOUNDS[name]);
     player.volume = SOUND_VOLUME;
     sounds[name] = player;
   }
-  const p = player;
-  audioReady()
-    .then(() => p.seekTo(0))
-    .then(() => p.play())
-    .catch(() => {});
+  return player;
+}
+
+/** Ses efektlerini önceden yükler; ilk çalışta gecikme ya da sessizlik olmasın. */
+function preloadSounds() {
+  audioReady().then(() => (Object.keys(SOUNDS) as SoundName[]).forEach(soundPlayer));
+}
+
+/** Kısa ses efekti çalar (ör. oylama başladı, sabah oldu). */
+export function playSound(name: SoundName) {
+  if (!soundsEnabled) return;
+  audioReady().then(() => {
+    const player = soundPlayer(name);
+    whenLoaded(player, () => {
+      player.seekTo(0).then(() => player.play()).catch(() => {});
+    });
+  });
 }

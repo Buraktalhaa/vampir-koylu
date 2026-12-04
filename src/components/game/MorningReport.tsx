@@ -1,4 +1,5 @@
 import { ChevronRight, HeartPulse, Info, Sun } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Moment } from '@/components/art/Moment';
@@ -9,6 +10,7 @@ import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { InfoBand } from '@/components/ui/InfoBand';
 import { Screen } from '@/components/ui/Screen';
+import { playSound } from '@/feedback/audio';
 import { alivePlayers, findPlayer, publicRoleOf, type DeathEvent, type GameState, type Player, type RoleId } from '@/game';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { colors, space } from '@/theme/tokens';
@@ -18,6 +20,11 @@ type Props = { game: GameState; deaths: DeathEvent[]; /** Bu gece dirilenler (ö
 /** Sabah raporu (tasarım 05): meydan sahnesi; gece ölenler düşmüş kukla görseliyle, kimse ölmediyse horoz. */
 export function MorningReport({ game, deaths, revived = [], onDone }: Props) {
   const { t } = useLanguage();
+  const anyoneDied = deaths.length > 0;
+  // Gece biter bitmez: biri öldüyse çan ve uzak çığlık, kimse ölmediyse horoz.
+  useEffect(() => {
+    playSound(anyoneDied ? 'morningDeath' : 'morningSafe');
+  }, [anyoneDied]);
   const alive = alivePlayers(game).length;
   return (
     <Screen

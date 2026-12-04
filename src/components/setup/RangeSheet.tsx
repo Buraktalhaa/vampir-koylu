@@ -136,7 +136,7 @@ const styles = StyleSheet.create({
     gap: space[2],
     paddingVertical: space[3],
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: colors.line,
     backgroundColor: colors.surface1,
   },
@@ -147,8 +147,8 @@ const styles = StyleSheet.create({
   preset: {
     flex: 1,
     height: 36,
-    borderRadius: radius.sm,
-    borderWidth: 1,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
     borderColor: colors.line,
     alignItems: 'center',
     justifyContent: 'center',
@@ -159,6 +159,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     backgroundColor: colors.surface1,
     borderLeftWidth: 3,
-    borderLeftColor: phases[DEFAULT_PHASE].accent,
+    borderLeftColor: colors.lamp.mid,
   },
 });

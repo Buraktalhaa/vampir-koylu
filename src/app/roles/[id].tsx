@@ -1,10 +1,11 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, ChevronRight, Crosshair, DoorOpen, Eye, GitCompare, HeartPulse, Shield, ShieldHalf, Skull, Sparkles, X } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { goBack } from '@/navigation/routes';
 import { PuppetLight } from '@/components/art/PuppetLight';
 import type { Icon } from '@/components/icons/types';
 import { RoleFigure } from '@/components/role/RoleFigure';
@@ -72,7 +73,7 @@ export default function RoleDetail() {
         />
 
         <View style={[styles.topBar, { top: insets.top + space[2] }]} pointerEvents="box-none">
-          <RoundButton icon={X} label={t.encyclopedia.close} onPress={() => router.back()} />
+          <RoundButton icon={X} label={t.encyclopedia.close} onPress={goBack} />
           <View style={styles.dots}>
             {ROLE_ORDER.map((roleId, i) => (
               <View key={roleId} style={[styles.dot, i === index && styles.dotOn]} />

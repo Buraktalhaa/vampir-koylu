@@ -60,7 +60,9 @@ export function NightTurn({ game, player, turnLabel, submissions, atReveal, onDo
     // Yetenekli rol ilk gece (ayar kapalı) beklerse bunu söyle; değilse rolün kendi metni, yoksa genel metin.
     const text =
       atReveal && hasNightAbility ? t.game.firstNightIdle : (t.roles[roleId].idle ?? t.roles[roleId].description);
-    return <Idle header={header} summary={summary} text={text} wait={!atReveal} onDone={() => onDone()} />;
+    // İlk gece yetenekler açıksa yetenekli oyuncular seçim yapar; yeteneksiz olan da beklemeli ki hızından belli olmasın.
+    const wait = !atReveal || game.settings.firstNightActions;
+    return <Idle header={header} summary={summary} text={text} wait={wait} onDone={() => onDone()} />;
   }
 
   if (!chosen) {
@@ -115,9 +117,11 @@ export function NightTurn({ game, player, turnLabel, submissions, atReveal, onDo
     if (!valid.has(p.id)) {
       disabledReason = teammate
         ? t.game.teammate
-        : p.id === player.abilityState[chosen.id]?.lastTarget
-          ? t.game.protectedLastNight
-          : '—';
+        : p.id === player.id
+          ? t.game.selfUsed
+          : p.id === player.abilityState[chosen.id]?.lastTarget
+            ? t.game.protectedLastNight
+            : '—';
     }
     return {
       player: p,

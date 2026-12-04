@@ -1,5 +1,5 @@
 import { Info, Moon, SkipForward, Sun, Timer, Vote } from 'lucide-react-native';
-import { type ReactNode, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
@@ -11,12 +11,16 @@ import { PhaseHeader } from '@/components/game/PhaseHeader';
 import { alivePlayers, type GameState } from '@/game';
 import { useCountdown } from '@/hooks/useCountdown';
 import { useLanguage } from '@/i18n/LanguageProvider';
-import { colors, phases, space } from '@/theme/tokens';
+import { colors, space } from '@/theme/tokens';
 
 import { ActionBar } from '@/components/ui/ActionBar';
 import { InfoBand } from '@/components/ui/InfoBand';
 import { GroupHeader } from '@/components/role/GroupHeader';
+import { playSound, setMusicTrack } from '@/feedback/audio';
 import { hapticWarning } from '@/feedback/haptics';
+
+/** Tartışmanın son kaç saniyesinde "sessizlik" çağrısı yapılıp kalabalık susar. */
+const HUSH_AT_SECONDS = 10;
 
 /** Tartışma süresi bitince oylamaya geçmeden önceki kısa geri sayım. */
 const AUTO_VOTE_SECONDS = 3;
@@ -39,6 +43,12 @@ export function Discussion({ game, voteToday, onVote, onNight }: DiscussionProps
   });
   const alive = alivePlayers(game).length;
   const dead = game.players.length - alive;
+  // Süre bitmeye yakın biri masaya vurup "sessizlik" der; kalabalık susar (oylama ya da gece başlarken sessizlik olsun).
+  useEffect(() => {
+    if (remaining !== HUSH_AT_SECONDS || total <= HUSH_AT_SECONDS) return;
+    playSound('silence');
+    setMusicTrack(null);
+  }, [remaining, total]);
 
   const confirmSkip = () =>
     Alert.alert(t.game.skipVoteTitle, t.game.skipVoteMessage, [
@@ -90,12 +100,12 @@ function AutoVoteBand({ onAddMinute, onElapsed }: { onAddMinute: () => void; onE
   const { remaining } = useCountdown(AUTO_VOTE_SECONDS, onElapsed);
   return (
     <View style={styles.autoBand}>
-      <Timer size={18} color={phases.day.accent} />
+      <Timer size={18} color={colors.lamp.core} />
       <AppText variant="small" style={styles.flex1}>
         {t.game.autoVote(remaining)}
       </AppText>
       <Pressable accessibilityRole="button" onPress={onAddMinute} hitSlop={8}>
-        <AppText variant="button" color={phases.day.accent}>
+        <AppText variant="button" color={colors.lamp.core}>
           {t.game.addTime}
         </AppText>
       </Pressable>

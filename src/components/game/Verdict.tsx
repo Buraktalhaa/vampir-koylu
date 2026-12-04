@@ -1,4 +1,5 @@
 import { Flame, Info, Smartphone, Vote } from 'lucide-react-native';
+import { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { Moment } from '@/components/art/Moment';
@@ -12,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { InfoBand } from '@/components/ui/InfoBand';
 import { Screen } from '@/components/ui/Screen';
+import { playSound } from '@/feedback/audio';
 import { type DeathEvent, findPlayer, type GameState, getRole, type Player, type PlayerId, publicRoleOf, type RoleId } from '@/game';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { colors, radius, space } from '@/theme/tokens';
@@ -28,6 +30,11 @@ type VerdictProps = {
 export function Verdict({ game, deaths, tally, pendingFor, onDone }: VerdictProps) {
   const { t } = useLanguage();
   const hanged = deaths.find((d) => d.cause === 'lynch');
+  // Karar açıklanınca: biri asıldıysa kapak düşer, ip gıcırdar.
+  const anyoneHanged = !!hanged;
+  useEffect(() => {
+    if (anyoneHanged) playSound('hanged');
+  }, [anyoneHanged]);
   // Oylama çözülünce tur ilerler; başlık oylamanın yapıldığı günü gösterir.
   const header = <PhaseHeader icon={Vote} phase="day" title={t.game.day(Math.max(1, game.round - 1))} subtitle={t.game.verdictSub} />;
 

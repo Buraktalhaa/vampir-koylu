@@ -27,6 +27,8 @@ export type TargetRule = {
   allowTeammates?: boolean;
   /** Aynı kişiyi art arda iki gece seçemez. Varsayılan: false */
   noRepeatTarget?: boolean;
+  /** `allowSelf` ile: oyun boyunca kendini en fazla bu kadar seçebilir (ör. Şifacı 1). Verilmezse sınırsız. */
+  selfLimit?: number;
   /** Yalnızca ölüleri hedefler (ör. Şaman'ın diriltmesi). */
   deadOnly?: boolean;
 };
@@ -89,6 +91,8 @@ export type AbilityState = {
   usesLeft?: number;
   lastTarget?: PlayerId;
   lastUsedRound?: number;
+  /** Kendini kaç kez hedef aldı (bkz. TargetRule.selfLimit). */
+  selfUses?: number;
 };
 
 export type Player = {

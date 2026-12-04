@@ -45,7 +45,7 @@ export function getValidTargets(state: GameState, actor: Player, ability: Abilit
     if (rule.deadOnly) return !p.alive && p.id !== actor.id;
     if (!p.alive) return false;
     if (rule.noRepeatTarget && p.id === lastNightTarget) return false;
-    if (p.id === actor.id) return rule.allowSelf ?? false;
+    if (p.id === actor.id) return (rule.allowSelf ?? false) && (rule.selfLimit === undefined || (last?.selfUses ?? 0) < rule.selfLimit);
     // Gizli üyeler (ör. Yalnız Vampir) takım arkadaşı sayılmaz: tanınmadıkları için hedef alınabilirler.
     const hidden = getRole(p.roleId).hiddenFromTeam || getRole(actor.roleId).hiddenFromTeam;
     if (rule.allowTeammates === false && !hidden && teamOf(p) === teamOf(actor)) return false;

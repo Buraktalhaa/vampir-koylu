@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 
 import { allRandomSetup, type RoleSetup } from '@/game/engine/setup';
 import { ROLE_IDS } from '@/game/roles';
@@ -7,6 +7,7 @@ import { DEFAULT_SETTINGS, type GameSettings } from '@/game/settings';
 import type { GameState } from '@/game/types';
 
 import { newSession, resumeSafely, type Session } from '@/store/session';
+import { assignAvatars } from '@/theme/art';
 
 /** Kurulum adımları (oyuncular → karakterler → ayarlar) arasında paylaşılan taslak. */
 export type GameDraft = {
@@ -115,4 +116,16 @@ export function useGame(): GameContextValue {
   const ctx = useContext(GameContext);
   if (!ctx) throw new Error('useGame must be used inside GameProvider');
   return ctx;
+}
+
+/**
+ * Avatar dağıtımı için oyuncu listesi: oyun sürüyorsa oyuncular, yoksa kurulumdaki isimler (oturma sırasıyla).
+ * Sağlayıcı dışında (ör. testlerde) boş döner; avatar o zaman yalnız isimden seçilir.
+ */
+export function useAvatarRoster(): Map<string, number> | undefined {
+  const ctx = useContext(GameContext);
+  const names = ctx?.session ? ctx.session.game.players.map((p) => p.name) : ctx?.draft.names;
+  const key = names?.join('\u0000');
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- liste içeriği değişince yeniden hesaplanır
+  return useMemo(() => (names ? assignAvatars(names) : undefined), [key]);
 }
