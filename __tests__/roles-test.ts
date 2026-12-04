@@ -72,31 +72,32 @@ describe('Şifacı', () => {
     expect(targets).toContain('p2');
   });
 
-  it('aynı kişiyi art arda iki gece koruyamaz', () => {
+  it('aynı kişiyi üst üste koruyabilir', () => {
     let g = makeGame(['vampire', 'healer', 'villager', 'villager', 'villager']);
     g = resolveNight(g, [{ actorId: 'p2', abilityId: 'heal', targetId: 'p3' }]);
-    g = resolveDayVote(g, {});
-    const healer = g.players[1];
-    const targets = getValidTargets(g, healer, findAbility(healer, 'heal')).map((p) => p.id);
-    expect(targets).not.toContain('p3');
-  });
-
-  it('kendini de art arda iki gece koruyamaz', () => {
-    let g = makeGame(['vampire', 'healer', 'villager', 'villager', 'villager']);
-    g = resolveNight(g, [{ actorId: 'p2', abilityId: 'heal', targetId: 'p2' }]);
-    g = resolveDayVote(g, {});
-    const targets = getValidTargets(g, g.players[1], findAbility(g.players[1], 'heal')).map((p) => p.id);
-    expect(targets).not.toContain('p2');
-  });
-
-  it('arada bir gece boş geçerse aynı kişiyi tekrar koruyabilir', () => {
-    let g = makeGame(['vampire', 'healer', 'villager', 'villager', 'villager']);
-    g = resolveNight(g, [{ actorId: 'p2', abilityId: 'heal', targetId: 'p3' }]);
-    g = resolveDayVote(g, {});
-    g = resolveNight(g, []);
     g = resolveDayVote(g, {});
     const targets = getValidTargets(g, g.players[1], findAbility(g.players[1], 'heal')).map((p) => p.id);
     expect(targets).toContain('p3');
+  });
+
+  it('kendini oyun boyunca yalnızca bir kez koruyabilir', () => {
+    let g = makeGame(['vampire', 'healer', 'villager', 'villager', 'villager']);
+    g = resolveNight(g, [{ actorId: 'p2', abilityId: 'heal', targetId: 'p2' }]);
+    g = resolveDayVote(g, {});
+    // Bir gece başkasını korusa da hak geri gelmez.
+    g = resolveNight(g, [{ actorId: 'p2', abilityId: 'heal', targetId: 'p3' }]);
+    g = resolveDayVote(g, {});
+    const targets = getValidTargets(g, g.players[1], findAbility(g.players[1], 'heal')).map((p) => p.id);
+    expect(targets).not.toContain('p2');
+    expect(targets).toContain('p3');
+  });
+
+  it('kendini korumadıysa hakkı durur', () => {
+    let g = makeGame(['vampire', 'healer', 'villager', 'villager', 'villager']);
+    g = resolveNight(g, [{ actorId: 'p2', abilityId: 'heal', targetId: 'p3' }]);
+    g = resolveDayVote(g, {});
+    const targets = getValidTargets(g, g.players[1], findAbility(g.players[1], 'heal')).map((p) => p.id);
+    expect(targets).toContain('p2');
   });
 });
 

@@ -3,6 +3,7 @@ import { SvgXml } from 'react-native-svg';
 
 import { PuppetLight } from '@/components/art/PuppetLight';
 import { AppText } from '@/components/ui/AppText';
+import { useAvatarRoster } from '@/store/GameProvider';
 import { avatarXml } from '@/theme/art';
 import { usePhase } from '@/theme/PhaseContext';
 import { colors, phases } from '@/theme/tokens';
@@ -18,10 +19,11 @@ type Props = {
 
 /**
  * Oyuncu avatarı: perde (gündüz kandil, gece indigo) önünde isimden kararlı seçilen nötr kukla başı; takım bilgisi taşımaz.
- * 36 px ve üstünde sağ altta baş harf rozeti.
+ * Aynı oyunda iki oyuncu aynı kuklayı almaz (bkz. assignAvatars). 36 px ve üstünde sağ altta baş harf rozeti.
  */
 export function PlayerAvatar({ name, size = 40, dimmed, selected }: Props) {
   const phase = usePhase();
+  const roster = useAvatarRoster();
   const theme = phases[phase];
   const badge = Math.round(size * 0.34);
   return (
@@ -42,7 +44,7 @@ export function PlayerAvatar({ name, size = 40, dimmed, selected }: Props) {
       >
         <View style={[StyleSheet.absoluteFill, dimmed && styles.dimmed]}>
           <PuppetLight backdrop={phase === 'night' ? 'night' : 'lamp'} />
-          <SvgXml xml={avatarXml(name)} width="100%" height="100%" />
+          <SvgXml xml={avatarXml(name, roster)} width="100%" height="100%" />
         </View>
       </View>
       {size >= 36 ? (

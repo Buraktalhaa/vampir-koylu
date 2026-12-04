@@ -1,8 +1,8 @@
 import { useKeepAwake } from 'expo-keep-awake';
-import { router } from 'expo-router';
 import { useCallback, useEffect } from 'react';
 import { Alert, BackHandler, StyleSheet, View } from 'react-native';
 
+import { goHome } from '@/navigation/routes';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { Discussion } from '@/components/game/Discussion';
@@ -44,7 +44,7 @@ export default function GameScreen() {
 
   const quit = useCallback(() => {
     endSession();
-    router.replace('/');
+    goHome();
   }, [endSession]);
 
   // Aynı oyuncular, aynı karakter dağılımı ve ayarlarla roller yeniden dağıtılır.
@@ -71,7 +71,7 @@ export default function GameScreen() {
   }, [confirmQuit]);
 
   if (!session) {
-    return <Screen footer={<Button label={t.game.mainMenu} onPress={() => router.replace('/')} />}>{null}</Screen>;
+    return <Screen footer={<Button label={t.game.mainMenu} onPress={goHome} />}>{null}</Screen>;
   }
 
   return (
@@ -96,7 +96,8 @@ function GameFlow({ session, update, onLeave }: FlowProps) {
   const { stage, queue, turn, shown, submissions, votes, eventsFrom, tally } = flow;
 
   const turnPlayer = queue[turn] ? findPlayer(game, queue[turn]) : undefined;
-  useMusic(stage === 'reveal' || stage === 'night' ? 'night' : stage === 'end' ? 'menu' : 'day');
+  // Gece: rüzgâr · gündüz: kalabalık · oylama: çan çalar, kalabalık yavaşça susar · oyun sonu: giriş müziği.
+  useMusic(stage === 'reveal' || stage === 'night' ? 'night' : stage === 'vote' ? null : stage === 'end' ? 'menu' : 'day');
   const turnLabel = t.game.turnOf(turn + 1, queue.length);
 
   const set = (patch: Partial<Flow>, nextGame?: GameState) =>

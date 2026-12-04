@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { Moon, Sun } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
@@ -13,6 +12,7 @@ import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
 import { findPlayer, type GameEvent, type GameState, type Phase, type PlayerId, type RoleId } from '@/game';
 import { useLanguage } from '@/i18n/LanguageProvider';
+import { goHome, openNewGame } from '@/navigation/routes';
 import { teamInlay, WIN_MOMENT } from '@/theme/art';
 import { TEAM_VISUALS } from '@/theme/teams';
 import { colors, fonts, gutter, phases, radius, space } from '@/theme/tokens';
@@ -27,17 +27,17 @@ export function GameOver({ game, onLeave }: { game: GameState; onLeave: () => vo
   const title = solo.length
     ? solo.map((p) => t.game.soloWin(p.name, t.roles[p.roleId as RoleId].name)).join('\n')
     : t.game.wins(t.teams[winner].name);
-  const leave = (to: '/new-game' | '/') => {
+  const leave = (next: () => void) => {
     onLeave();
-    router.replace(to);
+    next();
   };
   return (
     <Screen
       phase="day"
       footer={
         <ActionBar
-          secondary={<Button label={t.game.mainMenu} variant="secondary" onPress={() => leave('/')} />}
-          primary={<Button label={t.game.newGame} onPress={() => leave('/new-game')} />}
+          secondary={<Button label={t.game.mainMenu} variant="secondary" onPress={() => leave(goHome)} />}
+          primary={<Button label={t.game.newGame} onPress={() => leave(openNewGame)} />}
         />
       }
     >

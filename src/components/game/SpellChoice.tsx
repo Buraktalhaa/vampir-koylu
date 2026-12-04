@@ -9,7 +9,6 @@ import { type Ability, getRole, needsTarget, type Player, type RoleId } from '@/
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { colors, phases, radius, space } from '@/theme/tokens';
 
-import { ActionBar } from '@/components/ui/ActionBar';
 import { Chip, ChipRow } from '@/components/ui/Chip';
 
 type SpellChoiceProps = {
@@ -35,23 +34,21 @@ export function SpellChoice({ header, summary, player, available, onSkip, onChoo
     <Screen
       phase="night"
       footer={
-        <ActionBar
-          secondary={<Button label={t.game.pass} variant="secondary" onPress={onSkip} />}
-          primary={
-            <Button
-              label={primaryLabel}
-              disabled={!picked}
-              trailingIcon={picked && needsTarget(picked) ? ChevronRight : undefined}
-              onPress={() => picked && onChoose(picked)}
-            />
-          }
-        />
+        <>
+          <Button
+            label={primaryLabel}
+            disabled={!picked}
+            trailingIcon={picked && needsTarget(picked) ? ChevronRight : undefined}
+            onPress={() => picked && onChoose(picked)}
+          />
+          <Button label={t.game.pass} variant="tertiary" onPress={onSkip} />
+        </>
       }
     >
       {header}
       {summary}
-      <AppText variant="h2">{t.game.spellQuestion}</AppText>
-      <AppText variant="small" color={colors.text2}>
+      <AppText>{t.game.spellQuestion}</AppText>
+      <AppText variant="small" color={phases.night.text2}>
         {t.game.spellHint}
       </AppText>
       <View style={styles.spells}>
@@ -114,14 +111,14 @@ const styles = StyleSheet.create({
     flex: 1,
     gap: space[2],
     padding: space[3],
-    borderRadius: 18,
-    borderWidth: 1,
+    borderRadius: radius.md,
+    borderWidth: 2,
     borderColor: phases.night.border,
     backgroundColor: phases.night.surface,
     overflow: 'hidden',
   },
   spellUsed: { opacity: 0.45, borderStyle: 'dashed', backgroundColor: 'transparent' },
-  spellIcon: { width: 36, height: 36, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center' },
+  spellIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   spellCheck: {
     position: 'absolute',
     top: space[3],

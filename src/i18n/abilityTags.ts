@@ -17,7 +17,7 @@ export function abilityTags(ability: Ability, t: Translation): string[] {
 
   if (ability.target === 'none') result.push(tags.noTarget);
   else {
-    if (ability.target?.allowSelf) result.push(tags.self);
+    if (ability.target?.allowSelf) result.push(ability.target.selfLimit !== undefined ? tags.selfLimit(ability.target.selfLimit) : tags.self);
     if (ability.target?.noRepeatTarget) result.push(tags.noRepeat);
   }
   return result.filter(Boolean);

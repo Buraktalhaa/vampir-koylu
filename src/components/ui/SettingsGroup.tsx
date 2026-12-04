@@ -19,6 +19,6 @@ export function SettingsGroup({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  group: { borderRadius: radius.lg - 4, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface1, overflow: 'hidden' },
+  group: { borderRadius: radius.md, borderWidth: 2, borderColor: colors.line, backgroundColor: colors.surface1, overflow: 'hidden' },
   divider: { height: 1, backgroundColor: colors.line },
 });

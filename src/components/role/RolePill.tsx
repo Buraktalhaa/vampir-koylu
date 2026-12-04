@@ -36,7 +36,7 @@ const styles = StyleSheet.create({
     paddingLeft: 6,
     paddingRight: space[4],
     borderRadius: radius.pill,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.line,
     backgroundColor: colors.surface1,
   },

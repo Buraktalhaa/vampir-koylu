@@ -5,6 +5,7 @@ import { AppText } from '@/components/ui/AppText';
 import { PlayerAvatar } from '@/components/player/PlayerAvatar';
 import type { PickerItem } from '@/components/player/PlayerPicker';
 import { PhaseHeader } from '@/components/game/PhaseHeader';
+import { playSound } from '@/feedback/audio';
 import { alivePlayers, type GameState, isKnownTeammate, type Player, type PlayerId } from '@/game';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { colors, radius, space } from '@/theme/tokens';
@@ -37,8 +38,14 @@ export function SecretVote({ game, voter, subtitle, onConfirm, onPass }: SecretV
       }
       question={t.game.vote}
       items={items}
-      onConfirm={onConfirm}
-      onPass={onPass}
+      onConfirm={(id) => {
+        playSound('cast');
+        onConfirm(id);
+      }}
+      onPass={() => {
+        playSound('pass');
+        onPass();
+      }}
     />
   );
 }
@@ -53,7 +60,7 @@ const styles = StyleSheet.create({
     paddingLeft: 8,
     paddingRight: space[4],
     borderRadius: radius.pill,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.line,
     backgroundColor: colors.surface1,
   },

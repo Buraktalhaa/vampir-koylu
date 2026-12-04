@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Scene } from '@/components/art/Scene';
 import { AppText } from '@/components/ui/AppText';
+import { playSound } from '@/feedback/audio';
 import { usePressScale } from '@/hooks/usePressScale';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { PhaseProvider } from '@/theme/PhaseContext';
@@ -50,7 +51,14 @@ export function Handoff({ name, index, total, onReveal }: { name: string; index:
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.game.tapToRevealName(name)}
-            onPress={armed ? onReveal : undefined}
+            onPress={
+              armed
+                ? () => {
+                    playSound('door');
+                    onReveal();
+                  }
+                : undefined
+            }
             onPressIn={press.onPressIn}
             onPressOut={press.onPressOut}
             style={styles.button}

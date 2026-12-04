@@ -90,6 +90,7 @@ function withAbilityUsed(state: GameState, players: Player[], actorId: PlayerId,
           lastTarget: targetId,
           lastUsedRound: state.round,
           usesLeft: prev.usesLeft === undefined ? undefined : prev.usesLeft - 1,
+          selfUses: (prev.selfUses ?? 0) + (targetId === actorId ? 1 : 0),
         },
       },
     };

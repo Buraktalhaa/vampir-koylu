@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
 import { Moon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
+import { openGame } from '@/navigation/routes';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -27,8 +27,7 @@ export default function SettingsStep() {
 
   const start = () => {
     startSession(createGame(names, setup, settings));
-    router.dismissAll();
-    router.replace('/game');
+    openGame();
   };
 
 
@@ -80,7 +79,7 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  group: { borderRadius: radius.lg - 4, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.surface1, overflow: 'hidden' },
+  group: { borderRadius: radius.md, borderWidth: 2, borderColor: colors.line, backgroundColor: colors.surface1, overflow: 'hidden' },
   summary: { padding: space[4], gap: space[3] },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: space[4] },
   value: { flex: 1, textAlign: 'right' },

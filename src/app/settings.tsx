@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
 import { Check } from 'lucide-react-native';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { goBack } from '@/navigation/routes';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
@@ -20,7 +20,7 @@ export default function Settings() {
   const { settings, update } = useAppSettings();
 
   return (
-    <Screen title={t.appSettings.title} footer={<Button label={t.common.back} variant="secondary" onPress={() => router.back()} />}>
+    <Screen title={t.appSettings.title} footer={<Button label={t.common.back} variant="secondary" onPress={goBack} />}>
       <SectionLabel>{t.appSettings.language}</SectionLabel>
       {(Object.keys(LOCALES) as Language[]).map((code) => {
         const selected = code === language;
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: space[4],
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: 2,
     borderColor: colors.line,
     backgroundColor: colors.surface1,
   },

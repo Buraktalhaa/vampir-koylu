@@ -33,6 +33,13 @@ export type Translation = {
     roles: string;
     settings: string;
   };
+  /** Nasıl Oynanır ekranı: her bölüm bir başlık ve kısa maddeler. */
+  howTo: {
+    title: string;
+    menu: string;
+    intro: string;
+    sections: Record<'goal' | 'setup' | 'night' | 'morning' | 'discussion' | 'vote' | 'win' | 'tips', { title: string; items: string[] }>;
+  };
   appSettings: {
     title: string;
     language: string;
@@ -67,6 +74,7 @@ export type Translation = {
     teamVote: string;
     noTarget: string;
     self: string;
+    selfLimit: (n: number) => string;
     noRepeat: string;
     effects: Record<EffectKind, string>;
   };
@@ -231,6 +239,8 @@ export type Translation = {
     skip: string;
     usesLeft: (n: number) => string;
     protectedLastNight: string;
+    /** Kendini seçme hakkı bitti (ör. Şifacı kendini bir kez korudu). */
+    selfUsed: string;
     teammate: string;
     died: (name: string) => string;
     nobodyDied: string;

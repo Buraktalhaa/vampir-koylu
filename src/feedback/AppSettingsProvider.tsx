@@ -48,7 +48,7 @@ export function useAppSettings(): Value {
 }
 
 /** Ekran açıkken çalacak müzik. Ekran kapanınca menü müziğine döner. */
-export function useMusic(track: MusicTrack) {
+export function useMusic(track: MusicTrack | null) {
   useEffect(() => {
     setMusicTrack(track);
   }, [track]);

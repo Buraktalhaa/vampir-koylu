@@ -53,10 +53,10 @@ export const tr: Translation = {
     },
     healer: {
       name: 'Şifacı',
-      tip: "Her gece bir oyuncuyu korursun; korunan kişi o gece vampir saldırısından ve Ölüm Laneti'nden ölmez. Kendini de koruyabilirsin. Aynı kişiyi art arda iki gece koruyamazsın, ama bir gece ara verirsen tekrar koruyabilirsin.",
+      tip: "Her gece bir oyuncuyu korursun; korunan kişi o gece vampir saldırısından ve Ölüm Laneti'nden ölmez. Aynı kişiyi istediğin kadar üst üste koruyabilirsin. Kendini ise oyun boyunca yalnızca bir kez koruyabilirsin; o hakkı iyi sakla.",
       description:
-        'Her gece bir oyuncuyu korursun, kendini de koruyabilirsin. Aynı kişiyi art arda iki gece koruyamazsın.',
-      abilities: { heal: { name: 'Şifa', prompt: 'Bu gece kimi koruyacaksın?', description: 'Bir oyuncuyu o gece saldırılardan korur. Kendini de koruyabilirsin.' } },
+        'Her gece bir oyuncuyu korursun. Aynı kişiyi üst üste koruyabilirsin; kendini yalnızca bir kez.',
+      abilities: { heal: { name: 'Şifa', prompt: 'Bu gece kimi koruyacaksın?', description: 'Bir oyuncuyu o gece saldırılardan korur. Kendini oyun boyunca bir kez koruyabilirsin.' } },
     },
     avenger: {
       name: 'İntikamcı',
@@ -137,6 +137,74 @@ export const tr: Translation = {
     roles: 'Karakterler',
     settings: 'Ayarlar',
   },
+  howTo: {
+    title: 'Nasıl Oynanır',
+    menu: 'Nasıl oynanır',
+    intro: 'Tek telefonla, elden ele oynanan bir saklambaç ve suçlama oyunu. Gece vampirler avlanır, gündüz köy suçluyu bulmaya çalışır.',
+    sections: {
+      goal: {
+        title: 'Amaç',
+        items: [
+          'Köy: aranızdaki bütün vampirleri bulup asın.',
+          'Vampirler: sayıca köylülere eşit ya da fazla olun.',
+          'Tarafsızlar kendi kazanma koşulunun peşindedir (ör. Deli asılmak ister).',
+        ],
+      },
+      setup: {
+        title: 'Kurulum',
+        items: [
+          'Oyuncuların adlarını oturma sırasıyla girin; telefon bu sırayla dolaşır.',
+          'Karakterleri seçin: sabit sayı, rastgele aralık ya da "Yok". Klasik Mod hazır bir başlangıçtır.',
+          'Ayarlardan oylama şeklini, ölenin rolünün açıklanıp açıklanmayacağını ve ilk gece yetenek kullanılıp kullanılmayacağını seçin.',
+        ],
+      },
+      night: {
+        title: 'Gece',
+        items: [
+          'Telefon sırayla herkese gider. Ekranda adı yazan kişi telefonu alır, diğerleri bakmaz.',
+          'Rolünü görürsün; yeteneğin varsa hedefini seçersin, yoksa kısa bir soruyu cevaplarsın. Herkes ekranda aşağı yukarı aynı süre kalır, kimse kimseyi hızından tanıyamaz.',
+          'Vampirler birbirini tanır ve kurbanı birlikte seçer.',
+        ],
+      },
+      morning: {
+        title: 'Sabah',
+        items: [
+          'Telefon ortaya konur. Gece kimin öldüğü (ya da kimsenin ölmediği) açıklanır.',
+          'Ölen oyuncu artık konuşmaz ve oy vermez.',
+        ],
+      },
+      discussion: {
+        title: 'Tartışma',
+        items: [
+          'Süre boyunca herkes şüphelerini konuşur, yalan söyleyebilir, rolünü iddia edebilir.',
+          'Süre uzatılabilir ya da erken bitirilebilir. İlk gün yetenekler kapalıysa sadece tanışma yapılır, oylama olmaz.',
+        ],
+      },
+      vote: {
+        title: 'Oylama',
+        items: [
+          'Gizli oylamada telefon elden ele dolaşır; açık oylamada herkesin aldığı oy sayısı ortada girilir.',
+          'En çok oyu alan asılır. Beraberlikte kimse asılmaz.',
+          'Sonra yeni bir gece başlar.',
+        ],
+      },
+      win: {
+        title: 'Oyun sonu',
+        items: [
+          'Son vampir ölünce köy, vampirler köylülere eşit sayıya ulaşınca vampirler kazanır.',
+          'Oyun sonunda herkesin rolü ve gece gece neler olduğu gösterilir.',
+        ],
+      },
+      tips: {
+        title: 'İpuçları',
+        items: [
+          'Her karakterin ne yaptığını Karakterler bölümünde görebilirsin; oyun sırasında ⓘ ile de açılır.',
+          'Oyun içindeki ⚙️ menüsünden sesi kapatabilir, oyunu yeniden başlatabilir ya da çıkabilirsin.',
+          'Uygulama kapansa da oyun kaldığı yerden devam eder.',
+        ],
+      },
+    },
+  },
   appSettings: {
     title: 'Ayarlar',
     language: 'Dil',
@@ -170,6 +238,7 @@ export const tr: Translation = {
     teamVote: 'Takım oyu',
     noTarget: 'Hedefsiz',
     self: 'Kendine de',
+    selfLimit: (n) => `Kendine ${n} kez`,
     noRepeat: 'Art arda aynı kişi olmaz',
     effects: { protect: 'Koruma', protectAll: 'Koruma', guard: 'Fedakârlık', visit: 'Misafirlik', kill: 'Öldürme', investigate: 'Bilgi', compare: 'Karşılaştırma', revive: 'Diriltme', mark: 'İşaretleme' },
   },
@@ -338,6 +407,7 @@ export const tr: Translation = {
     skip: 'Bu gece pas geç',
     usesLeft: (n) => (n > 0 ? `${n} hak kaldı` : 'Kullanıldı'),
     protectedLastNight: 'Dün gece korudun',
+    selfUsed: 'Hakkını kullandın',
     teammate: 'Takım arkadaşı',
     died: (name) => `${name} öldü`,
     nobodyDied: 'Bu gece kimse ölmedi.',
