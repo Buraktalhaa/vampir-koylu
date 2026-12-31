@@ -8,6 +8,8 @@ const MUSIC = {
   menu: require('@assets/audio/menu.m4a'),
   night: require('@assets/audio/night.m4a'),
   day: require('@assets/audio/day.m4a'),
+  /** Oylama sırasında: ağır, sade bir ezgi (çan çaldıktan sonra yavaşça girer). */
+  voteTheme: require('@assets/audio/vote-theme.m4a'),
 } as const;
 
 const SOUNDS = {
@@ -17,8 +19,6 @@ const SOUNDS = {
   hanged: require('@assets/audio/hanged.m4a'),
   /** Tartışma bitmek üzere: kalemle masaya vurup "silence please". */
   silence: require('@assets/audio/silence.m4a'),
-  /** Telefon devri: kapı gıcırtısı. */
-  door: require('@assets/audio/door.m4a'),
   /** Gizli oylama: oy verildi / pas geçildi. */
   cast: require('@assets/audio/cast.m4a'),
   pass: require('@assets/audio/pass.m4a'),
@@ -32,17 +32,21 @@ export type MusicTrack = keyof typeof MUSIC;
 export type SoundName = keyof typeof SOUNDS;
 
 const MUSIC_VOLUME = 0.45;
-/** Müzik susarken (ör. oylama başladı) kalabalığın yavaşça kısılma süresi. */
+/** Parçaya özel ses seviyesi (oylama ezgisi konuşmayı bastırmasın diye kısık). */
+const TRACK_VOLUME: Partial<Record<MusicTrack, number>> = { voteTheme: 0.28 };
+const volumeOf = (track: MusicTrack) => TRACK_VOLUME[track] ?? MUSIC_VOLUME;
+/** Parça değişirken eskisinin kısılarak çıkma ve yenisinin yavaşça girme süreleri. */
 const FADE_TO_SILENCE_MS = 4000;
+const FADE_IN_MS = 2500;
 const FADE_STEP_MS = 50;
 
 /**
  * Konuşmayı bastırmasın diye kısılan parçalar: başta `afterMs` boyunca tam seste, sonra `fadeMs` içinde `to` oranına iner.
- * Gündüz kalabalığı ilk 5 sn duyulur, sonra arka planda kalır (tartışanlar birbirini duysun).
+ * Gündüz köy sesleri ilk 5 sn duyulur, sonra arka planda kalır (tartışanlar birbirini duysun).
  */
 const DUCK: Partial<Record<MusicTrack, { afterMs: number; fadeMs: number; to: number }>> = {
-  // Birden gitmiş gibi duyulmasın: 4 sn'de yumuşakça yaklaşık %40'a iner, arkada duyulmaya devam eder.
-  day: { afterMs: 5000, fadeMs: 4000, to: 0.4 },
+  // Birden gitmiş gibi duyulmasın: 4 sn'de yumuşakça %30'a iner; köy sesleri arkada hafifçe sürer.
+  day: { afterMs: 5000, fadeMs: 4000, to: 0.3 },
 };
 const SOUND_VOLUME = 0.9;
 
@@ -66,7 +70,7 @@ function musicPlayer(track: MusicTrack): AudioPlayer {
   if (!player) {
     player = createAudioPlayer(MUSIC[track]);
     player.loop = true;
-    player.volume = MUSIC_VOLUME;
+    player.volume = volumeOf(track);
     music[track] = player;
   }
   return player;
@@ -124,11 +128,11 @@ function scheduleDuck(track: MusicTrack, player: AudioPlayer) {
   if (!duck) return;
   ducks[track] = setTimeout(() => {
     delete ducks[track];
-    if (current === track) ramp(track, player, MUSIC_VOLUME * duck.to, duck.fadeMs);
+    if (current === track) ramp(track, player, volumeOf(track) * duck.to, duck.fadeMs);
   }, duck.afterMs);
 }
 
-/** Parçayı baştaki tam sesle başlatır (zaten çalıyorsa ve kısılmıyorsa olduğu gibi devam eder). */
+/** Parçayı yavaşça açar (zaten çalıyorsa ve kısılmıyorsa olduğu gibi devam eder; susarken geri çağrılırsa geri yükselir). */
 function start(track: MusicTrack) {
   const player = musicPlayer(track);
   whenLoaded(player, () => {
@@ -136,8 +140,11 @@ function start(track: MusicTrack) {
     // Sabahtan tartışmaya geçişte olduğu gibi aynı parça sürüyorsa kısık haliyle devam eder.
     if (player.playing && !stopping.has(track)) return;
     cancel(track);
-    player.volume = MUSIC_VOLUME;
-    if (!player.playing) player.play();
+    if (!player.playing) {
+      player.volume = 0;
+      player.play();
+    }
+    ramp(track, player, volumeOf(track), FADE_IN_MS);
     scheduleDuck(track, player);
   });
 }
@@ -151,7 +158,7 @@ function fadeToSilence(track: MusicTrack, ms: number) {
   ramp(track, player, 0, ms, () => {
     stopping.delete(track);
     player.pause();
-    player.volume = MUSIC_VOLUME;
+    player.volume = volumeOf(track);
   });
 }
 
@@ -161,11 +168,12 @@ function sync() {
     for (const track of Object.keys(MUSIC) as MusicTrack[]) {
       const player = musicPlayer(track);
       if (musicEnabled && track === current) start(track);
-      else if (musicEnabled && current === null) fadeToSilence(track, FADE_TO_SILENCE_MS);
+      // Geçişler yumuşak: çalan parça birden kesilmez, kısılarak çıkar (yeni parça bu sırada yavaşça girer).
+      else if (musicEnabled) fadeToSilence(track, FADE_TO_SILENCE_MS);
       else {
         cancel(track);
         player.pause();
-        player.volume = MUSIC_VOLUME;
+        player.volume = volumeOf(track);
       }
     }
   });

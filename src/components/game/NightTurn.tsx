@@ -41,7 +41,9 @@ type NightTurnProps = {
 export function NightTurn({ game, player, turnLabel, submissions, atReveal, onDone }: NightTurnProps) {
   const { t } = useLanguage();
   const abilities = availableNightAbilities(game, player);
-  const [chosen, setChosen] = useState<Ability | undefined>(abilities.length === 1 ? abilities[0] : undefined);
+  // Tek yetenek kaldıysa doğrudan hedef seçimine geçilir; hedefsiz yetenek (ör. Büyücü'nün kalkanı) ise seçim ekranında
+  // kendi düğmesiyle kullanılır (hedef ızgarası açılsa seçilebilecek kimse olmaz, gece kilitlenirdi).
+  const [chosen, setChosen] = useState<Ability | undefined>(abilities.length === 1 && needsTarget(abilities[0]) ? abilities[0] : undefined);
   // Araştırma yeteneği (Kâhin): sonuç hemen, yalnızca bu oyuncuya gösterilir.
   const [seen, setSeen] = useState<PlayerId>();
   // Karşılaştırma yeteneği (Dedektif): iki hedefin sonucu hemen gösterilir.

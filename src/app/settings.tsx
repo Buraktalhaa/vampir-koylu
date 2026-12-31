@@ -28,7 +28,7 @@ export default function Settings() {
           <Pressable
             key={code}
             accessibilityRole="radio"
-            accessibilityState={{ checked: selected }}
+            aria-checked={selected}
             onPress={() => setLanguage(code)}
             style={[styles.option, selected && styles.optionSelected]}
           >

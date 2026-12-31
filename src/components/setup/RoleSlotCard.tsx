@@ -97,7 +97,7 @@ export function RoleSlotCard({ roleId, slot, onChange, players, limit, full, err
           <Pressable
             key={m}
             accessibilityRole="radio"
-            accessibilityState={{ checked: mode === m }}
+            aria-checked={mode === m}
             onPress={() => setMode(m)}
             style={[styles.segmentItem, mode === m && styles.segmentOn]}
           >

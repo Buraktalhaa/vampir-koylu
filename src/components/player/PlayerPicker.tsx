@@ -52,7 +52,8 @@ export function PlayerPicker({ items, selectedId, selectedIds, onSelect, phase, 
           <View key={player.id} style={[styles.cell, { width: `${100 / cols}%` }]}>
             <Pressable
               accessibilityRole={onSelect ? 'radio' : undefined}
-              accessibilityState={{ checked: selected, disabled }}
+              aria-checked={selected}
+              aria-disabled={disabled}
               accessibilityLabel={[player.name, disabledReason, note].filter(Boolean).join(', ')}
               disabled={disabled}
               onPress={() => onSelect?.(player.id)}

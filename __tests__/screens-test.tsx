@@ -152,6 +152,15 @@ describe('oyun aşamaları', () => {
     await renderScreen(Game);
   });
 
+  it('lanetini kullanmış Büyücü: tek kalan kalkan kendi düğmesiyle kullanılır (hedef ızgarası açılmaz)', async () => {
+    const played = resolveDayVote(resolveNight(base(), [{ actorId: 'p5', abilityId: 'curse', targetId: 'p3' }]), {});
+    const witch = played.players.findIndex((p) => p.roleId === 'witch');
+    setStore(session(played, { stage: 'night', shown: true, queue: ids(played), turn: ids(played).indexOf(played.players[witch].id) }));
+    const text = await renderScreen(Game);
+    expect(text).toContain('Bu gece bir büyü kullanacak mısın?');
+    expect(text).not.toContain('ONAYLA');
+  });
+
   it.each([
     ['köy kazandı', 'village', undefined],
     ['vampirler kazandı', 'vampire', undefined],

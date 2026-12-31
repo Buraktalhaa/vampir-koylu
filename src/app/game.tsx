@@ -96,8 +96,10 @@ function GameFlow({ session, update, onLeave }: FlowProps) {
   const { stage, queue, turn, shown, submissions, votes, eventsFrom, tally } = flow;
 
   const turnPlayer = queue[turn] ? findPlayer(game, queue[turn]) : undefined;
-  // Gece: rüzgâr · gündüz: kalabalık · oylama: çan çalar, kalabalık yavaşça susar · oyun sonu: giriş müziği.
-  useMusic(stage === 'reveal' || stage === 'night' ? 'night' : stage === 'vote' ? null : stage === 'end' ? 'menu' : 'day');
+  // Gece: rüzgâr · gündüz: köy sesleri · oylama: çan çalar, köy susar, ağır ezgi girer · karar: sessizlik, asılınca yalnız
+  // ip duyulur · oyun sonu: giriş müziği.
+  const silent = stage === 'verdict' || stage === 'revenge';
+  useMusic(stage === 'reveal' || stage === 'night' ? 'night' : stage === 'vote' ? 'voteTheme' : silent ? null : stage === 'end' ? 'menu' : 'day');
   const turnLabel = t.game.turnOf(turn + 1, queue.length);
 
   const set = (patch: Partial<Flow>, nextGame?: GameState) =>
