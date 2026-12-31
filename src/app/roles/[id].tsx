@@ -3,9 +3,9 @@ import { ChevronLeft, ChevronRight, Crosshair, DoorOpen, Eye, GitCompare, HeartP
 import { useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { goBack } from '@/navigation/routes';
+import { Fade } from '@/components/art/Fade';
 import { PuppetLight } from '@/components/art/PuppetLight';
 import type { Icon } from '@/components/icons/types';
 import { RoleFigure } from '@/components/role/RoleFigure';
@@ -106,15 +106,7 @@ function RolePage({ roleId, width, active, topInset }: { roleId: RoleId; width: 
       <View style={[styles.hero, { height: HERO + topInset, paddingTop: topInset }]}>
         <PuppetLight backdrop="lamp" />
         <RoleFigure roleId={roleId} width={240} animated={active} framed={false} />
-        <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10" pointerEvents="none">
-          <Defs>
-            <LinearGradient id="hero-fade" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0.78" stopColor={phases.day.bg} stopOpacity={0} />
-              <Stop offset="1" stopColor={phases.day.bg} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="10" height="10" fill="url(#hero-fade)" />
-        </Svg>
+        <Fade color={phases.day.bg} from={0.78} />
       </View>
 
       <View style={styles.body}>

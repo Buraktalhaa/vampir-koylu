@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { useSvgId } from '@/hooks/useSvgId';
 import type { Icon as IconComponent } from '@/components/icons/types';
 import { AppText } from '@/components/ui/AppText';
 import type { Phase } from '@/game/types';
@@ -102,15 +103,16 @@ export function Button({ label, sublabel, onPress, variant = 'primary', phase: p
 
 /** Kandil degradesi: üstte açık mum sarısı, altta turuncu. */
 function LampFill() {
+  const id = useSvgId('lamp-fill');
   return (
     <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
       <Defs>
-        <LinearGradient id="lamp-fill" x1="0" y1="0" x2="0" y2="1">
+        <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={colors.lamp.core} />
           <Stop offset="1" stopColor={colors.lamp.mid} />
         </LinearGradient>
       </Defs>
-      <Rect width="10" height="10" fill="url(#lamp-fill)" />
+      <Rect width="10" height="10" fill={`url(#${id})`} />
     </Svg>
   );
 }

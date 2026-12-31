@@ -97,7 +97,7 @@ export function RoleSlotCard({ roleId, slot, onChange, players, limit, full, err
           <Pressable
             key={m}
             accessibilityRole="radio"
-            accessibilityState={{ selected: mode === m }}
+            accessibilityState={{ checked: mode === m }}
             onPress={() => setMode(m)}
             style={[styles.segmentItem, mode === m && styles.segmentOn]}
           >
@@ -155,7 +155,8 @@ const styles = StyleSheet.create({
   pressed: { backgroundColor: colors.surface3 },
   rangeValue: { fontFamily: fonts.bodyBold, fontSize: 15, fontVariant: ['tabular-nums'] },
   segment: { flexDirection: 'row', height: 30, padding: 2, borderRadius: radius.pill, backgroundColor: colors.bg0, borderWidth: 1, borderColor: colors.line },
-  segmentItem: { flex: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 2 },
+  segmentItem: { flex: 1, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 1 },
   segmentOn: { backgroundColor: colors.wood },
-  segmentText: { fontFamily: fonts.bodyBold, fontSize: 11, lineHeight: 14 },
+  // Dar kartta "Rastgele" sığsın: yerelde gerekirse küçülür (adjustsFontSizeToFit), web'de de taşmasın diye 10 pt.
+  segmentText: { fontFamily: fonts.bodyBold, fontSize: 10, lineHeight: 13, letterSpacing: -0.1 },
 });

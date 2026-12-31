@@ -23,7 +23,7 @@ export function RolePortrait({ roleId, size = 56, backdrop = 'lamp', hidden }: P
   return (
     <View style={[styles.wrap, { width: size, height: size, borderRadius: size / 2, borderColor: inlay, borderWidth: size >= 72 ? 3 : 2 }]}>
       <PuppetLight backdrop={backdrop} />
-      <SvgXml xml={xml} width="100%" height="100%" />
+      <SvgXml xml={xml} width="100%" height="100%" style={StyleSheet.absoluteFill} />
     </View>
   );
 }

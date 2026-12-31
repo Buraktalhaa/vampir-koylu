@@ -44,7 +44,7 @@ export function PlayerAvatar({ name, size = 40, dimmed, selected }: Props) {
       >
         <View style={[StyleSheet.absoluteFill, dimmed && styles.dimmed]}>
           <PuppetLight backdrop={phase === 'night' ? 'night' : 'lamp'} />
-          <SvgXml xml={avatarXml(name, roster)} width="100%" height="100%" />
+          <SvgXml xml={avatarXml(name, roster)} width="100%" height="100%" style={StyleSheet.absoluteFill} />
         </View>
       </View>
       {size >= 36 ? (

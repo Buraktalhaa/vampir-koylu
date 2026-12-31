@@ -56,7 +56,7 @@ export function RoleFigure({ roleId, width = 180, backdrop = 'lamp', animated = 
       {animated ? (
         layers.map((l, i) => <View key={i} style={StyleSheet.absoluteFill}>{wrap(l.chain, <SvgXml xml={l.xml} width={width} height={height} />)}</View>)
       ) : (
-        <SvgXml xml={paintTeam(portrait.large, inlay)} width={width} height={height} />
+        <SvgXml xml={paintTeam(portrait.large, inlay)} width={width} height={height} style={StyleSheet.absoluteFill} />
       )}
     </View>
   );
