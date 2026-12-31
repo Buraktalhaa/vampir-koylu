@@ -110,7 +110,6 @@ export const motion = {
 } as const;
 
 export const fonts = {
-  logo: 'PirataOne_400Regular',
   display: 'Cinzel_700Bold',
   body: 'Karla_400Regular',
   bodyItalic: 'Karla_400Regular_Italic',
@@ -121,7 +120,6 @@ export const fonts = {
 type TypeStyle = { fontFamily: string; fontSize: number; lineHeight?: number; letterSpacing?: number };
 
 export const type = {
-  logo: { fontFamily: fonts.logo, fontSize: 56 },
   display: { fontFamily: fonts.display, fontSize: 36, lineHeight: 40 },
   h1: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34 },
   h2: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: 22 * 0.02 },

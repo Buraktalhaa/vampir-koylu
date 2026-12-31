@@ -62,7 +62,7 @@ export function SpellChoice({ header, summary, player, available, onSkip, onChoo
             <Pressable
               key={a.id}
               accessibilityRole="radio"
-              accessibilityState={{ selected, disabled: !usable }}
+              accessibilityState={{ checked: selected, disabled: !usable }}
               disabled={!usable}
               onPress={() => setPicked(a)}
               style={[

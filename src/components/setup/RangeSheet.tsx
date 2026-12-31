@@ -71,7 +71,7 @@ export function RangeSheet({ roleId, visible, min, max, limit, full, onChange, o
               <Pressable
                 key={p.label}
                 accessibilityRole="radio"
-                accessibilityState={{ selected, disabled }}
+                accessibilityState={{ checked: selected, disabled }}
                 disabled={disabled}
                 onPress={() => onChange(p.min, p.max)}
                 style={[styles.preset, selected && { borderColor: accent.accent, backgroundColor: accent.selectBg }, disabled && styles.off]}
