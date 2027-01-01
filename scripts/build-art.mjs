@@ -85,6 +85,7 @@ const scenes = Object.fromEntries(
   backdropFiles.map((f) => [f.replace(/\.svg$/, ''), splitLayers(f, readFileSync(join(DIR, 'backdrops', f), 'utf8'))]),
 );
 const logoSilhouette = splitLayers('logo-silhouette', readFileSync(join(DIR, 'brand/logo-silhouette.svg'), 'utf8'));
+const logoSilhouetteEn = splitLayers('logo-silhouette-en', readFileSync(join(DIR, 'brand/logo-silhouette-en.svg'), 'utf8'));
 
 const art = {
   moments: folder('moments'),
@@ -103,6 +104,7 @@ writeFileSync(
 export const ART_XML = {
   scenes: ${JSON.stringify(scenes, null, 2).replace(/\n/g, '\n  ')},
   logoSilhouette: ${JSON.stringify(logoSilhouette, null, 2).replace(/\n/g, '\n  ')},
+  logoSilhouetteEn: ${JSON.stringify(logoSilhouetteEn, null, 2).replace(/\n/g, '\n  ')},
   moments: {
 ${entries(art.moments, '    ')}
   },

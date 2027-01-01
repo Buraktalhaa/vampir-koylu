@@ -1,4 +1,5 @@
 import type { TeamId } from '@/game/types';
+import type { Language } from '@/i18n/index';
 import { ART_XML } from '@/theme/art.generated';
 import { puppet } from '@/theme/tokens';
 
@@ -25,8 +26,11 @@ export const WIN_MOMENT: Record<TeamId, MomentId> = { village: 'win-village', va
 export const SCENES: Record<SceneId, LayeredArt> = ART_XML.scenes;
 export const MOMENTS = ART_XML.moments;
 export const EMBLEMS: Record<TeamId, string> = ART_XML.emblems;
-/** Logo: kandil perdesinde koyu siluet (yarasası kanat çırpar). */
-export const LOGO: LayeredArt = ART_XML.logoSilhouette;
+/** Dile göre logo: kandil perdesinde koyu siluet (yarasası kanat çırpar). Ad değişirse: scripts/art/logo.py. */
+export const LOGOS: Record<Language, { art: LayeredArt; label: string }> = {
+  tr: { art: ART_XML.logoSilhouette, label: 'Vampir Köylü' },
+  en: { art: ART_XML.logoSilhouetteEn, label: 'Vampires vs Villagers' },
+};
 
 /** `#TEAM` yer tutucusunu gerçek renkle değiştirir (portreler, anlar, amblemler). */
 export function paintTeam(xml: string, color: string): string {

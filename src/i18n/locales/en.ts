@@ -420,7 +420,7 @@ export const en: Translation = {
     continue: 'Continue',
     wins: (team) => `${team} win!`,
     newGame: 'New Game',
-    mainMenu: 'Main Menu',
+    mainMenu: 'Menu',
     dead: 'Dead',
     addTime: '+1 min',
     endEarly: 'End early',
