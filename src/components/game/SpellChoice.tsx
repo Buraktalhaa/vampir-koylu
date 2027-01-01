@@ -22,7 +22,7 @@ type SpellChoiceProps = {
 
 /** Birden fazla gece yeteneği olan rol (ör. Büyücü): önce hangisini kullanacağını seçer. */
 export function SpellChoice({ header, summary, player, available, onSkip, onChoose }: SpellChoiceProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const roleId = player.roleId as RoleId;
   const texts = t.roles[roleId].abilities ?? {};
   const all = getRole(roleId).abilities.filter((a) => a.trigger === 'night');
@@ -93,7 +93,7 @@ export function SpellChoice({ header, summary, player, available, onSkip, onChoo
               {!usable && state?.lastUsedRound ? (
                 <View style={styles.stamp} pointerEvents="none">
                   <AppText variant="caption" color={colors.danger.fg}>
-                    {t.game.usedStamp(state.lastUsedRound).toLocaleUpperCase('tr')}
+                    {t.game.usedStamp(state.lastUsedRound).toLocaleUpperCase(language)}
                   </AppText>
                 </View>
               ) : null}

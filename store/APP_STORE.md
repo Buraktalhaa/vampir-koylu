@@ -10,13 +10,13 @@ App Store Connect'e girilecek her şey. Karakter sınırları parantez içinde.
 | Apple ID (uygulama) | 6855104046 |
 | Bundle ID | `com.buraktalhaa.vampirkoylu` |
 | SKU | `vampirkoylu` |
-| Birincil dil | Türkçe (İngilizce yerelleştirme de eklenir) |
+| Birincil dil | 1.0: Türkçe. 1.0.1 ile İngilizce (U.S.) sayfa eklenip birincil dil İngilizce yapılacak; Türkçe sayfa Türkçe kullananlar için kalır |
 | Kategori | Oyunlar → Masa Oyunu (Board), ikincil: Aile (Family) |
 | Fiyat | Ücretsiz (uygulama içi satın alma yok) |
 | Cihazlar | iPhone ve iPad (yalnız dikey) |
 | Destek URL'si | https://buraktalhaa.github.io/vampir-koylu/ |
 | Gizlilik politikası URL'si | https://buraktalhaa.github.io/vampir-koylu/privacy/ |
-| Telif (Copyright) | `2026 <hesap sahibinin adı>` |
+| Telif (Copyright) | `2027 Haydar Memiş` |
 
 ## Türkçe metinler
 
@@ -26,7 +26,9 @@ App Store Connect'e girilecek her şey. Karakter sınırları parantez içinde.
 Arkadaşlarınla tek telefonu elden ele dolaştır. Gece vampirler avlanır, gündüz köy suçluyu arar. İnternet, hesap ve reklam yok.
 
 **Anahtar kelimeler (100):**
-`vampir,köylü,kurt adam,parti,arkadaş,grup,gizli rol,dedektif,tahmin,blöf,mafya,çevrimdışı`
+`vampir,köylü,kurt adam,parti,arkadaş,grup,gizli rol,dedektif,tahmin,blöf,mafya,çevrimdışı,kutu oyunu`
+
+(Virgülden sonra boşluk bırakma; boşluk da 100 karaktere sayılır.)
 
 **Açıklama (4000):**
 
@@ -55,7 +57,11 @@ NASIL OYNANIR
 
 **Bu sürümdeki yenilikler:** İlk sürüm.
 
-## English texts
+## English texts (1.0.1)
+
+**Name (30):** `Vampires vs Villagers` ("Vampires & Villagers: Werewolf", "Vampire Village", "Vampire Villager" adlı oyunlar zaten var; bu ad boş görünüyordu). Alınmışsa: `Vampires vs Villagers: Party Game`.
+
+**Ana ekran adı:** Türkçe telefonlarda `Vampir Köylü`, diğerlerinde `Vampires` (kısa, simgenin altına sığsın diye). Kaynak: `languages/*.json`. Logo da dile göre değişir: `scripts/art/logo.py`.
 
 **Subtitle (30):** Pass-the-phone party game
 
@@ -63,12 +69,12 @@ NASIL OYNANIR
 Pass one phone around your group. At night the vampires hunt, by day the village hunts them. No internet, no account, no ads.
 
 **Keywords (100):**
-`vampire,village,werewolf,mafia,party,friends,group,hidden role,social deduction,bluff,offline`
+`vampire,villager,werewolf,mafia,party game,friends,hidden role,social deduction,bluff,offline,group`
 
 **Description (4000):**
 
 ```
-Strange things are happening in the village… Vampirler ve Köylüler is a hidden-role, find-the-culprit game you play with your friends on a single phone.
+Strange things are happening in the village… Vampires vs Villagers is a hidden-role, find-the-culprit game you play with your friends on a single phone.
 
 HOW TO PLAY
 • Enter the players' names, choose the characters and start.
@@ -90,7 +96,7 @@ FEATURES
 No internet connection, account, ads or data collection. The whole game stays on your phone.
 ```
 
-**What's New:** First release.
+**What's New (1.0.1):** New English logo and home-screen name, English text fixes.
 
 > Not: Metinlerde başka oyunların ya da uygulamaların adı geçmez (Apple kuralı 2.3.7), o yüzden README'deki "Werewolf / Wolvesville benzeri" ifadesi buraya alınmadı. Karakterlerin İngilizce adları uygulamadaki `en.ts` ile aynı olmalı. Yüklemeden önce bir kez karşılaştır.
 
@@ -100,8 +106,11 @@ No internet connection, account, ads or data collection. The whole game stays on
 
 | Klasör | Boyut | App Store Connect'teki yeri |
 |---|---|---|
-| `iphone-6.9/` | 1320 × 2868 | iPhone 6.9" Display |
-| `ipad-13/` | 2064 × 2752 | iPad 13" Display |
+| `iphone-6.9/` | 1320 × 2868 | Türkçe, yedek (6.9") |
+| `iphone-6.1/` | 1179 × 2556 | Türkçe: "iPhone with Dynamic Island (medium display)" |
+| `ipad-13/` | 2064 × 2752 | Türkçe: iPad 13" display |
+| `en/iphone-6.1/` | 1179 × 2556 | İngilizce: "iPhone with Dynamic Island (medium display)" |
+| `en/ipad-13/` | 2064 × 2752 | İngilizce: iPad 13" display |
 
 Önerilen sıra: 01-menu, 04-gece-kahin, 06-sabah, 08-oylama, 10-oyun-sonu, 02-kurulum, 05-gece-vampir, 07-tartisma, 11-karakterler, 12-karakter-detayi (03-devir yedek).
 

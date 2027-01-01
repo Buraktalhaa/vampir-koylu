@@ -107,10 +107,11 @@ function Counter({
   onMinus?: () => void;
   onPlus?: () => void;
 }) {
+  const { language } = useLanguage();
   return (
     <View style={styles.counter}>
       <AppText variant="caption" color={colors.text2}>
-        {label.toLocaleUpperCase('tr')}
+        {label.toLocaleUpperCase(language)}
       </AppText>
       <View style={styles.counterRow}>
         <IconButton icon={Minus} label="−" onPress={onMinus} />

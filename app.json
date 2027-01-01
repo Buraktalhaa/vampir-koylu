@@ -12,6 +12,9 @@
       "requireFullScreen": true,
       "config": {
         "usesNonExemptEncryption": false
+      },
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
@@ -50,6 +53,10 @@
       "expo-status-bar"
     ],
     "scheme": "vampirkoylu",
+    "locales": {
+      "tr": "./languages/tr.json",
+      "en": "./languages/en.json"
+    },
     "experiments": {
       "typedRoutes": true
     },

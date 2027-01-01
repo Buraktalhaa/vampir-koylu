@@ -20,7 +20,7 @@ type IdleProps = { header: ReactNode; summary: ReactNode; text: string; wait: bo
  * bir şık seçilince ekran kapanır. Cevap kaydedilmez. Rol açılışında beklemeden seçilebilir.
  */
 export function Idle({ header, summary, text, wait, onDone }: IdleProps) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { remaining } = useCountdown(wait ? SLEEP_SECONDS : 0, () => {});
   const [quiz] = useState(() => t.quiz[Math.floor(Math.random() * t.quiz.length)]);
   const waiting = wait && remaining > 0;
@@ -41,7 +41,7 @@ export function Idle({ header, summary, text, wait, onDone }: IdleProps) {
       <View style={styles.spacer} />
       <View style={[styles.card, styles.quiz]}>
         <AppText variant="caption" color={night.text2}>
-          {t.game.quizTitle.toLocaleUpperCase('tr')}
+          {t.game.quizTitle.toLocaleUpperCase(language)}
         </AppText>
         <AppText variant="h2">{quiz.q}</AppText>
         <View style={styles.options}>
