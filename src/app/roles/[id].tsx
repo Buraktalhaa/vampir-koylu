@@ -20,7 +20,7 @@ import { abilityTags } from '@/i18n/abilityTags';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { specialTraits, winCondition } from '@/i18n/roleTraits';
 import { PhaseProvider } from '@/theme/PhaseContext';
-import { colors, fonts, gutter, phases, puppet, radius, space } from '@/theme/tokens';
+import { colors, column, fonts, gutter, phases, puppet, radius, space } from '@/theme/tokens';
 
 const EFFECT_ICON: Record<EffectKind, Icon> = {
   protect: Shield,
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   flex1: { flex: 1 },
   page: { paddingBottom: space[14] },
   hero: { justifyContent: 'flex-end', alignItems: 'center', overflow: 'hidden' },
-  body: { paddingHorizontal: gutter, gap: space[4], marginTop: -space[6] },
+  body: { ...column, paddingHorizontal: gutter, gap: space[4], marginTop: -space[6] },
   nameRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space[3] },
   otherName: { fontFamily: fonts.bodyItalic, fontSize: 15 },
   lead: { fontSize: 17, lineHeight: 25 },

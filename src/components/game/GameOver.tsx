@@ -10,7 +10,7 @@ import { ActionBar } from '@/components/ui/ActionBar';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
-import { findPlayer, type GameEvent, type GameState, type Phase, type PlayerId, type RoleId } from '@/game';
+import { findPlayer, getRole, type GameEvent, type GameState, type Phase, type PlayerId, type RoleId } from '@/game';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { goHome, openNewGame } from '@/navigation/routes';
 import { teamInlay, WIN_MOMENT } from '@/theme/art';
@@ -109,15 +109,21 @@ function RoundStrip({ game }: { game: GameState }) {
 export function Timeline({ game }: { game: GameState }) {
   const { t } = useLanguage();
   const name = (id?: PlayerId) => (id ? findPlayer(game, id).name : '');
-  const roleName = (id: PlayerId) => t.roles[findPlayer(game, id).roleId as RoleId].name;
+  // Rolü sonradan değişen oyuncu (ör. rol çalan, ısırılan Lanetli) yeteneği kullandığı andaki rolüyle yazılır.
+  const abilityRole = (id: PlayerId, abilityId: string): RoleId => {
+    const player = findPlayer(game, id);
+    const current = player.roleId as RoleId;
+    if (getRole(current).abilities.some((a) => a.id === abilityId)) return current;
+    return (player.convertedFrom as RoleId | undefined) ?? current;
+  };
 
   const line = (e: GameEvent): string | null => {
     switch (e.type) {
       case 'ability': {
-        const roleId = findPlayer(game, e.actorId).roleId as RoleId;
+        const roleId = abilityRole(e.actorId, e.abilityId);
         const ability = t.roles[roleId].abilities?.[e.abilityId]?.name ?? e.abilityId;
         const targets = [e.targetId, e.secondTargetId].filter(Boolean).map((id) => name(id)).join(' & ');
-        return t.game.usedAbility(`${name(e.actorId)} (${roleName(e.actorId)})`, ability, targets || undefined);
+        return t.game.usedAbility(`${name(e.actorId)} (${t.roles[roleId].name})`, ability, targets || undefined);
       }
       case 'saved':
         return t.game.saved(name(e.playerId));

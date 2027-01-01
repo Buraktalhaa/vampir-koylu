@@ -67,6 +67,12 @@ export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 14
 /** Ekran yan kenar boşluğu. */
 export const gutter = space[5];
 
+/** Geniş ekranda (iPad) içerik ortada bu genişlikte bir sütunda kalır; telefonda etkisi yoktur. */
+export const maxContentWidth = 560;
+
+/** Geniş ekranda (iPad) içerik sütunu: ortalanır, en fazla `maxContentWidth` genişler. */
+export const column = { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center' } as const;
+
 /** En küçük dokunma alanı 48×48, birincil buton 56. */
 export const touch = { min: 48, button: 56 } as const;
 

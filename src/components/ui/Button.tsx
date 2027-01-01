@@ -105,7 +105,7 @@ export function Button({ label, sublabel, onPress, variant = 'primary', phase: p
 function LampFill() {
   const id = useSvgId('lamp-fill');
   return (
-    <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10">
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={colors.lamp.core} />
