@@ -52,6 +52,12 @@
     "scheme": "vampirkoylu",
     "experiments": {
       "typedRoutes": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "261d2e20-f313-4ed8-ab76-e536829ad079"
+      }
+    },
+    "owner": "buraktalha"
   }
 }

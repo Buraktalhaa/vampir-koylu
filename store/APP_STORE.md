@@ -6,7 +6,8 @@ App Store Connect'e girilecek her şey. Karakter sınırları parantez içinde.
 
 | Alan | Değer |
 |---|---|
-| Ad (30) | Vampir Köylü |
+| Ad (30) | Vampirler ve Köylüler ("Vampir Köylü" alınmıştı; ana ekranda yine "Vampir Köylü" yazar) |
+| Apple ID (uygulama) | 6855104046 |
 | Bundle ID | `com.buraktalhaa.vampirkoylu` |
 | SKU | `vampirkoylu` |
 | Birincil dil | Türkçe (İngilizce yerelleştirme de eklenir) |
@@ -30,7 +31,7 @@ Arkadaşlarınla tek telefonu elden ele dolaştır. Gece vampirler avlanır, gü
 **Açıklama (4000):**
 
 ```
-Köyde tuhaf şeyler oluyor… Vampir Köylü, arkadaş grubunla tek bir telefonla oynadığın bir gizli rol ve suçlama oyunu.
+Köyde tuhaf şeyler oluyor… Vampirler ve Köylüler, arkadaş grubunla tek bir telefonla oynadığın bir gizli rol ve suçlama oyunu.
 
 NASIL OYNANIR
 • Oyuncuların adlarını gir, karakterleri seç ve başla.
@@ -67,7 +68,7 @@ Pass one phone around your group. At night the vampires hunt, by day the village
 **Description (4000):**
 
 ```
-Strange things are happening in the village… Vampir Köylü is a hidden-role, find-the-culprit game you play with your friends on a single phone.
+Strange things are happening in the village… Vampirler ve Köylüler is a hidden-role, find-the-culprit game you play with your friends on a single phone.
 
 HOW TO PLAY
 • Enter the players' names, choose the characters and start.
@@ -127,7 +128,7 @@ Beklenen sonuç 9+ civarı; kesin dereceyi Apple ankete göre hesaplar.
 ## Review notları (App Review Information → Notes)
 
 ```
-Vampir Köylü is an offline pass-and-play party game for one device. No login, account or network is needed.
+Vampirler ve Köylüler (shown as "Vampir Köylü" on the home screen) is an offline pass-and-play party game for one device. No login, account or network is needed.
 
 To test:
 1. Tap "Yeni Oyun" (New Game). The language can be switched to English with the TR/EN button on the main menu.
