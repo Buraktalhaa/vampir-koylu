@@ -13,9 +13,10 @@ import Animated, {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { useSvgId } from '@/hooks/useSvgId';
 import type { Phase } from '@/game/types';
 import { PhaseProvider } from '@/theme/PhaseContext';
-import { colors, DEFAULT_PHASE, gutter, motion, phases, space } from '@/theme/tokens';
+import { colors, column, DEFAULT_PHASE, gutter, motion, phases, space } from '@/theme/tokens';
 
 import { AppText } from '@/components/ui/AppText';
 
@@ -44,7 +45,7 @@ export function Screen({ title, children, footer, phase = DEFAULT_PHASE, backdro
       </ScrollView>
       {footer ? (
         <View style={[styles.footer, footerSurface && { backgroundColor: phases[phase].surface, borderTopColor: phases[phase].border, borderTopWidth: 2, paddingTop: space[4] }]}>
-          {footer}
+          <View style={styles.footerInner}>{footer}</View>
         </View>
       ) : null}
     </SafeAreaView>
@@ -97,27 +98,30 @@ function PhaseLayer({ phase }: { phase: Phase }) {
 /** Faz atmosferi: perdenin üstünden sızan ışık (gündüz kandil, gece indigo) zemine doğru söner; kenarlar is rengine kararır. */
 export function PhaseBackdrop({ phase }: { phase: Phase }) {
   const { bg, glow } = phases[phase];
+  const light = useSvgId(`light-${phase}`);
+  const soot = useSvgId('soot');
   return (
-    <Svg style={[StyleSheet.absoluteFill, { backgroundColor: bg }]} preserveAspectRatio="none" viewBox="0 0 100 100">
+    <Svg style={[StyleSheet.absoluteFill, { backgroundColor: bg }]} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
       <Defs>
-        <RadialGradient id={`light-${phase}`} cx="50" cy="-8" rx="95" ry="70" gradientUnits="userSpaceOnUse">
+        <RadialGradient id={light} cx="50" cy="-8" rx="95" ry="70" gradientUnits="userSpaceOnUse">
           <Stop offset="0" stopColor={glow} stopOpacity={0.75} />
           <Stop offset="0.55" stopColor={glow} stopOpacity={0.18} />
           <Stop offset="1" stopColor={bg} stopOpacity={0} />
         </RadialGradient>
-        <LinearGradient id="soot" x1="0" y1="0" x2="0" y2="1">
+        <LinearGradient id={soot} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0.6" stopColor={colors.bg0} stopOpacity={0} />
           <Stop offset="1" stopColor={colors.bg0} stopOpacity={0.6} />
         </LinearGradient>
       </Defs>
-      <Rect width="100" height="100" fill={`url(#light-${phase})`} />
-      <Rect width="100" height="100" fill="url(#soot)" />
+      <Rect width="100" height="100" fill={`url(#${light})`} />
+      <Rect width="100" height="100" fill={`url(#${soot})`} />
     </Svg>
   );
 }
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  content: { paddingHorizontal: gutter, paddingTop: space[2], paddingBottom: space[5], gap: space[3] },
+  content: { ...column, paddingHorizontal: gutter, paddingTop: space[2], paddingBottom: space[5], gap: space[3] },
   footer: { paddingHorizontal: gutter, paddingTop: space[2], paddingBottom: space[3], gap: space[2] },
+  footerInner: { ...column, gap: space[2] },
 });

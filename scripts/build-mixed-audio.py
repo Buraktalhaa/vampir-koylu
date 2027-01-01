@@ -1,27 +1,29 @@
-"""Gerçek CC0 kayıtlarla karıştırılan sesler: menü (köy gecesi), gündüz (meydan), sabah vurguları (ölüm var / yok),
-oylama başlangıcı (çan), asılma, tartışma sonu ("sessizlik") ve devir (kapı).
+"""Gerçek CC0 kayıtlarla karıştırılan sesler: menü (köy gecesi), gündüz (köy sesleri), sabah vurguları (ölüm var / yok),
+oylama başlangıcı (çan), asılma, tartışma sonu ("sessizlik") ve gizli oylama.
 
 Kayıtlar (hepsi Creative Commons 0, kaynaklar assets/audio/LICENSES.md'de) Freesound önizlemelerinden indirilir:
 
     mkdir -p kayit && cd kayit
     for p in crickets:459/459675_300738 dog:165/165567_197598 owl:326/326350_44431 rooster:435/435506_1196020 \\
-             bell:454/454855_8031303 scream:319/319258_989468 angry:395/395583_4298084 commotion:763/763938_11744683 \\
-             rope:254/254735_2307999 thud:449/449955_9159316 silence:852/852201_18749599 door:244/244425_2326086; do
+             bell:454/454855_8031303 scream:319/319258_989468 angry:395/395583_4298084 \\
+             rope:254/254735_2307999 thud:449/449955_9159316 silence:852/852201_18749599 \\
+             birds:737/737615_15729395 chickens:539/539743_623488 sheep:402/402638_2978349 cowbells:700/700525_11519060 \\
+             trees:685/685594_4351954; do
       curl -s "https://cdn.freesound.org/previews/${p#*:}-hq.mp3" > "${p%%:*}.mp3"
       afconvert -f WAVE -d LEI16@22050 -c 1 "${p%%:*}.mp3" "${p%%:*}.wav"
     done
     cd .. && python3 scripts/build-mixed-audio.py kayit cikti
-    for f in menu day morning-death morning-safe vote hanged silence door cast pass; do afconvert -f m4af -d aac -b 64000 -s 0 cikti/$f.wav assets/audio/$f.m4a; done
+    for f in menu day morning-death morning-safe vote hanged silence cast pass; do afconvert -f m4af -d aac -b 64000 -s 0 cikti/$f.wav assets/audio/$f.m4a; done
 """
 import math, os, random, sys
 
-from audiolib import (SR, add, bell, cut, drum, gusts, highpass, howl, loopify, lowpass, normalize, note, pluck,
-                      read_wav, reverb, silence, wind, write)
+from audiolib import (SR, add, bell, cut, drum, gusts, highpass, howl, loop_bed, loopify, loudest, lowpass, normalize, note,
+                      pluck, read_wav, reverb, silence, wind, write)
 
 SRC, OUT = sys.argv[1], sys.argv[2]
 os.makedirs(OUT, exist_ok=True)
 rec = {name: read_wav(os.path.join(SRC, name + '.wav')) for name in
-       ('crickets', 'dog', 'owl', 'rooster', 'bell', 'scream', 'angry', 'commotion', 'rope', 'thud', 'silence', 'door')}
+       ('crickets', 'dog', 'owl', 'rooster', 'bell', 'scream', 'angry', 'rope', 'thud', 'silence', 'birds', 'chickens', 'sheep', 'cowbells', 'trees')}
 random.seed(11)
 
 
@@ -78,15 +80,31 @@ while t < TOTAL:
 menu = [a + b + c for a, b, c in zip(synth, far, bed)]
 write(OUT, 'menu', loopify(menu, LOOP, FADE))
 
-# 2) Gündüz: köy meydanında öfkeli kalabalık. Kayıtlar biraz uzaktan duyulur (tizleri kısılır) ki kelimeler seçilmesin;
-#    ara ara itiş kakış artar. Rüzgâr, uğultu ya da cam kırılması yok. 37 sn döngü.
-LOOP, FADE = 37.0, 3.0
-crowd = normalize(highpass(lowpass(rec['angry'], 2400), 120))
-day = scaled(crowd[:int((LOOP + FADE) * SR)], 0.8)
-commotion = normalize(highpass(lowpass(rec['commotion'], 2600), 120))
-mix_into(day, 8.0, cut(commotion, 0.5, 15.5, 1.0), 0.5)
-mix_into(day, 24.0, cut(commotion, 0.5, 12.0, 1.0), 0.4)
-write(OUT, 'day', loopify(reverb(day, 0.15), LOOP, FADE), peak=0.85)
+# 2) Gündüz (sabah, tartışma): sakin köy gündüzü — kuş cıvıltıları, ağaçlarda esinti, ara ara tavuklar, uzakta koyun ve
+#    inek çanları, bir kez uzak köpek. Kalabalık yalnızca çok uzak, kısık bir uğultu. Konuşmayı bastırmaz. 40 sn döngü.
+LOOP, FADE = 40.0, 3.0
+TOTAL = LOOP + FADE + 1
+# Kuş kaydı uzun ve iniş çıkışlı: en canlı 20 sn'lik bölüm alınıp kendi içinde normalize edilir.
+birds_raw = highpass(rec['birds'], 300)
+b0 = loudest(birds_raw, 20)
+birds = normalize(cut(birds_raw, b0, b0 + 20.0, 0.0))
+day = loop_bed(birds, 0.0, 20.0, TOTAL, 0.55)
+trees = normalize(highpass(rec['trees'], 120))
+add(day, 0.0, loop_bed(trees, loudest(trees, 18), 18.0, TOTAL, 0.22), 1.0)
+cows = normalize(lowpass(highpass(rec['cowbells'], 200), 3000))
+add(day, 0.0, loop_bed(cows, loudest(cows, 22), 22.0, TOTAL, 0.14), 1.0)
+crowd = normalize(highpass(lowpass(rec['angry'], 900), 120))
+add(day, 0.0, loop_bed(crowd, 0.0, 20.0, TOTAL, 0.07), 1.0)
+chickens = normalize(highpass(rec['chickens'], 250))
+c0 = loudest(chickens, 6)
+for t, g in ((4.0, 0.38), (23.0, 0.3)):
+    mix_into(day, t, cut(chickens, c0, c0 + 6.0, 0.4), g)
+sheep = normalize(highpass(rec['sheep'], 300))
+s0 = loudest(sheep, 7)
+mix_into(day, 13.0, cut(sheep, s0, s0 + 7.0, 0.6), 0.32)
+dog = normalize(lowpass(highpass(rec['dog'], 250), 2600))
+mix_into(day, 31.0, cut(dog, 12.1, 14.6, 0.15), 0.25)
+write(OUT, 'day', loopify(reverb(day, 0.12), LOOP, FADE), peak=0.8)
 
 # 3) Sabah vurgusu · biri öldü: ağır vuruş + tek uzak cenaze çanı + uzaktan gelen çığlık (~5 sn, döngü değil).
 death = silence(5.5)
@@ -121,10 +139,8 @@ write(OUT, 'hanged', reverb(hang, 0.25), peak=0.9)
 hush = normalize(highpass(cut(rec['silence'], 0.3, 3.3, 0.05), 120))
 write(OUT, 'silence', reverb(hush, 0.15), peak=0.9)
 
-# 8) Telefon devri: telefonu açarken kısık bir kapı gıcırtısı (~1 sn).
-write(OUT, 'door', reverb(normalize(highpass(rec['door'], 200)), 0.2), peak=0.6)
 
-# 9) Gizli oylama: oy verildi — net bir tahta "tok" ve üstünde küçük bir çın; pas geçildi — daha boğuk, tek "tuk".
+# 8) Gizli oylama: oy verildi — net bir tahta "tok" ve üstünde küçük bir çın; pas geçildi — daha boğuk, tek "tuk".
 #    Telefon hoparlörü alçak bas sesleri çıkaramadığı için ikisi de orta frekanslarda tutulur.
 knock = normalize(highpass(rec['thud'], 350))
 cast = silence(1.3)

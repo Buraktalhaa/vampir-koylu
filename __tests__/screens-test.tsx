@@ -152,6 +152,28 @@ describe('oyun aşamaları', () => {
     await renderScreen(Game);
   });
 
+  it('lanetini kullanmış Büyücü: tek kalan kalkan kendi düğmesiyle kullanılır (hedef ızgarası açılmaz)', async () => {
+    const played = resolveDayVote(resolveNight(base(), [{ actorId: 'p5', abilityId: 'curse', targetId: 'p3' }]), {});
+    const witch = played.players.findIndex((p) => p.roleId === 'witch');
+    setStore(session(played, { stage: 'night', shown: true, queue: ids(played), turn: ids(played).indexOf(played.players[witch].id) }));
+    const text = await renderScreen(Game);
+    expect(text).toContain('Bu gece bir büyü kullanacak mısın?');
+    expect(text).not.toContain('ONAYLA');
+  });
+
+  it('oyun sonu özeti: rolünü çalan oyuncunun yeteneği o anki rolüyle yazılır', async () => {
+    // p15 Rol Çalan, p2'yi (Köylü) işaretler; p2 ısırılınca Rol Çalan Köylü olur.
+    const played = resolveNight(base(), [
+      { actorId: 'p15', abilityId: 'mark', targetId: 'p2' },
+      { actorId: 'p1', abilityId: 'bite', targetId: 'p2' },
+    ]);
+    expect(played.players[14].roleId).toBe('villager');
+    setStore(session({ ...played, winner: 'village' }, { stage: 'end' }));
+    const text = await renderScreen(Game);
+    expect(text).toContain('P15 (Rol Çalan)');
+    expect(text).not.toContain(': mark');
+  });
+
   it.each([
     ['köy kazandı', 'village', undefined],
     ['vampirler kazandı', 'vampire', undefined],

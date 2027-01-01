@@ -9,10 +9,8 @@ export const colors = {
   bg0: '#0B0705', // en koyu zemin, siluet
   bg1: '#160D09', // gündüz / menü zemini
   surface1: 'rgba(26, 16, 11, 0.9)', // kart, liste satırı (gündüz derisi; gece ekranları phases.night.surface kullanır)
-  surface2: '#1A100B', // alt sayfa, modal (opak)
   surface3: 'rgba(243, 226, 196, 0.1)', // aktif sekme, basılı satır
   line: '#3A2214', // ayırıcı, kart kenarı (ahşap)
-  lineStrong: '#5A3822', // giriş alanı, sayaç kenarı
   bgHandoff: '#0E0A1C', // devir ekranı (gece perdesi)
   scrim: 'rgba(11, 7, 5, 0.72)', // alt sayfa arkası
 
@@ -24,7 +22,7 @@ export const colors = {
   /** Takım renkleri yalnızca telefonu tutan kişinin gördüğü küçük alanlarda (kart çerçevesi, etiket). */
   team: {
     village: { fg: '#E6C34A', line: '#6B5A22', bg: '#231B0B' },
-    vampire: { fg: '#E35A4C', fill: '#C8392B', line: '#6A2219', bg: '#260E0B' },
+    vampire: { fg: '#E35A4C', line: '#6A2219', bg: '#260E0B' },
     neutral: { fg: '#4FC495', line: '#1F5A44', bg: '#0C2219' },
   },
 
@@ -36,12 +34,8 @@ export const colors = {
   lamp: { core: '#F8CF8C', mid: '#E08A3C', edge: '#6A2D10' },
   wood: '#3A2214', // gündüz kart kenarı (ahşap perde çerçevesi)
   moon: '#E9E0F5', // gece birincil buton ve seçim
-  metal: { brass: '#C9A26B', iron: '#8C7A64' },
-  glow: '#FFF1C8',
+  metal: { brass: '#C9A26B' },
 } as const;
-
-/** Oyuncu avatar renkleri (isimden kararlı şekilde seçilir; takım bilgisi taşımaz). */
-export const avatarColors = ['#D9B98C', '#C9A0B4', '#A9C29A', '#9DBFC2', '#E0A37A', '#BFAE8E', '#E3CF8E', '#B3A6D6'] as const;
 
 type PhaseTheme = {
   /** Ekran zemini. */
@@ -73,13 +67,18 @@ export const space = { 1: 4, 2: 8, 3: 12, 4: 16, 5: 20, 6: 24, 8: 32, 10: 40, 14
 /** Ekran yan kenar boşluğu. */
 export const gutter = space[5];
 
+/** Geniş ekranda (iPad) içerik ortada bu genişlikte bir sütunda kalır; telefonda etkisi yoktur. */
+export const maxContentWidth = 560;
+
+/** Geniş ekranda (iPad) içerik sütunu: ortalanır, en fazla `maxContentWidth` genişler. */
+export const column = { width: '100%', maxWidth: maxContentWidth, alignSelf: 'center' } as const;
+
 /** En küçük dokunma alanı 48×48, birincil buton 56. */
 export const touch = { min: 48, button: 56 } as const;
 
-export const radius = { xs: 6, sm: 10, md: 16, lg: 20, xl: 28, pill: 999 } as const;
+export const radius = { md: 16, pill: 999 } as const;
 
 export const shadow = {
-  card: '0px 12px 14px rgba(0, 0, 0, 0.55)',
   lamp: '0px 0px 14px rgba(224, 138, 60, 0.35)', // birincil buton ışıltısı
   moon: '0px 0px 14px rgba(201, 191, 245, 0.3)', // gece seçimi
 } as const;
@@ -87,30 +86,22 @@ export const shadow = {
 /** Süreler (ms) ve eğriler: design/puppet/TABLOLAR.md "Hareket". */
 export const motion = {
   press: { in: 90, out: 160, scale: 0.97 },
-  fast: 200,
-  base: 320,
-  flipOut: 220,
-  flipIn: 320,
   portraitEnter: 420,
-  teamReveal: 600,
   nightToDay: 1800,
   dayToNight: 1200,
   deathDrop: 700,
   /** cubic-bezier değerleri */
   ease: {
     standard: [0.4, 0, 0.2, 1],
-    out: [0.2, 0.8, 0.2, 1],
     in: [0.4, 0, 1, 1],
     decel: [0, 0, 0.2, 1],
     sway: [0.37, 0, 0.63, 1],
     flicker: [0.45, 0, 0.55, 1],
-    drop: [0.55, 0, 1, 0.45],
     overshoot: [0.34, 1.56, 0.64, 1],
   },
 } as const;
 
 export const fonts = {
-  logo: 'PirataOne_400Regular',
   display: 'Cinzel_700Bold',
   body: 'Karla_400Regular',
   bodyItalic: 'Karla_400Regular_Italic',
@@ -121,7 +112,6 @@ export const fonts = {
 type TypeStyle = { fontFamily: string; fontSize: number; lineHeight?: number; letterSpacing?: number };
 
 export const type = {
-  logo: { fontFamily: fonts.logo, fontSize: 56 },
   display: { fontFamily: fonts.display, fontSize: 36, lineHeight: 40 },
   h1: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34 },
   h2: { fontFamily: fonts.display, fontSize: 22, lineHeight: 28, letterSpacing: 22 * 0.02 },
@@ -145,7 +135,6 @@ export const DISPLAY_FALLBACK_SCALE = 1.3;
  * Siluet perdenin önünde durur; deliklerden arkadaki ışık görünür. Takım rengi yalnızca kakmada (`#TEAM`).
  */
 export const puppet = {
-  silhouette: '#0B0705',
   /** Kakma rengi; gizli bağlamda (devir, oylama) `hidden`. */
   team: { village: '#E6C34A', vampire: '#C8392B', neutral: '#36A57C' },
   hidden: '#5A4A3C',

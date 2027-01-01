@@ -25,8 +25,8 @@ export const WIN_MOMENT: Record<TeamId, MomentId> = { village: 'win-village', va
 export const SCENES: Record<SceneId, LayeredArt> = ART_XML.scenes;
 export const MOMENTS = ART_XML.moments;
 export const EMBLEMS: Record<TeamId, string> = ART_XML.emblems;
-/** Logo: koyu zeminde kandil renkli (düz çizim) · kandil perdesinde koyu siluet (yarasası kanat çırpar). */
-export const LOGO = { lamp: ART_XML.brand.logo, silhouette: ART_XML.logoSilhouette as LayeredArt };
+/** Logo: kandil perdesinde koyu siluet (yarasası kanat çırpar). */
+export const LOGO: LayeredArt = ART_XML.logoSilhouette;
 
 /** `#TEAM` yer tutucusunu gerçek renkle değiştirir (portreler, anlar, amblemler). */
 export function paintTeam(xml: string, color: string): string {

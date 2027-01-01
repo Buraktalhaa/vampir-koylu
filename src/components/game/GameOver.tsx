@@ -1,8 +1,8 @@
 import { Moon, Sun } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp } from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { Fade } from '@/components/art/Fade';
 import { Moment } from '@/components/art/Moment';
 import { GroupHeader } from '@/components/role/GroupHeader';
 import { RolePortrait } from '@/components/role/RolePortrait';
@@ -10,7 +10,7 @@ import { ActionBar } from '@/components/ui/ActionBar';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { Screen } from '@/components/ui/Screen';
-import { findPlayer, type GameEvent, type GameState, type Phase, type PlayerId, type RoleId } from '@/game';
+import { findPlayer, getRole, type GameEvent, type GameState, type Phase, type PlayerId, type RoleId } from '@/game';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { goHome, openNewGame } from '@/navigation/routes';
 import { teamInlay, WIN_MOMENT } from '@/theme/art';
@@ -43,15 +43,7 @@ export function GameOver({ game, onLeave }: { game: GameState; onLeave: () => vo
     >
       <View style={styles.hero}>
         <Moment id={WIN_MOMENT[winner]} inlay={teamInlay(winner)} variant="bare" />
-        <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10" pointerEvents="none">
-          <Defs>
-            <LinearGradient id="win-fade" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0.68" stopColor={phases.day.bg} stopOpacity={0} />
-              <Stop offset="1" stopColor={phases.day.bg} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="10" height="10" fill="url(#win-fade)" />
-        </Svg>
+        <Fade color={phases.day.bg} from={0.68} />
       </View>
       <View style={styles.titleRow}>
         <Emblem size={32} />
@@ -62,15 +54,18 @@ export function GameOver({ game, onLeave }: { game: GameState; onLeave: () => vo
       <RoundStrip game={game} />
       <View style={styles.players}>
         {game.players.map((p, i) => (
-          <Animated.View key={p.id} entering={FadeInUp.delay(200 + i * 80).duration(500)} style={[styles.player, !p.alive && styles.dead]}>
-            <RolePortrait roleId={p.roleId as RoleId} size={34} />
-            <View style={styles.flex1}>
-              <AppText numberOfLines={1} style={[styles.name, !p.alive && styles.strike]}>
-                {p.name}
-              </AppText>
-              <AppText variant="small" color={colors.text2} numberOfLines={1}>
-                {t.roles[p.roleId as RoleId].name}
-              </AppText>
+          // Giriş animasyonu opaklığı kullandığı için ölülerin soluklaştırılması içteki kapsayıcıda.
+          <Animated.View key={p.id} entering={FadeInUp.delay(200 + i * 80).duration(500)} style={styles.player}>
+            <View style={[styles.playerRow, !p.alive && styles.dead]}>
+              <RolePortrait roleId={p.roleId as RoleId} size={34} />
+              <View style={styles.flex1}>
+                <AppText numberOfLines={1} style={[styles.name, !p.alive && styles.strike]}>
+                  {p.name}
+                </AppText>
+                <AppText variant="small" color={colors.text2} numberOfLines={1}>
+                  {t.roles[p.roleId as RoleId].name}
+                </AppText>
+              </View>
             </View>
           </Animated.View>
         ))}
@@ -114,15 +109,21 @@ function RoundStrip({ game }: { game: GameState }) {
 export function Timeline({ game }: { game: GameState }) {
   const { t } = useLanguage();
   const name = (id?: PlayerId) => (id ? findPlayer(game, id).name : '');
-  const roleName = (id: PlayerId) => t.roles[findPlayer(game, id).roleId as RoleId].name;
+  // Rolü sonradan değişen oyuncu (ör. rol çalan, ısırılan Lanetli) yeteneği kullandığı andaki rolüyle yazılır.
+  const abilityRole = (id: PlayerId, abilityId: string): RoleId => {
+    const player = findPlayer(game, id);
+    const current = player.roleId as RoleId;
+    if (getRole(current).abilities.some((a) => a.id === abilityId)) return current;
+    return (player.convertedFrom as RoleId | undefined) ?? current;
+  };
 
   const line = (e: GameEvent): string | null => {
     switch (e.type) {
       case 'ability': {
-        const roleId = findPlayer(game, e.actorId).roleId as RoleId;
+        const roleId = abilityRole(e.actorId, e.abilityId);
         const ability = t.roles[roleId].abilities?.[e.abilityId]?.name ?? e.abilityId;
         const targets = [e.targetId, e.secondTargetId].filter(Boolean).map((id) => name(id)).join(' & ');
-        return t.game.usedAbility(`${name(e.actorId)} (${roleName(e.actorId)})`, ability, targets || undefined);
+        return t.game.usedAbility(`${name(e.actorId)} (${t.roles[roleId].name})`, ability, targets || undefined);
       }
       case 'saved':
         return t.game.saved(name(e.playerId));
@@ -176,7 +177,8 @@ const styles = StyleSheet.create({
   nodeDay: { backgroundColor: colors.lamp.mid, borderColor: colors.lamp.core },
   stepLabel: { fontSize: 11, lineHeight: 14 },
   players: { flexDirection: 'row', flexWrap: 'wrap', rowGap: space[3] },
-  player: { width: '50%', flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 44, paddingRight: space[2] },
+  player: { width: '50%', paddingRight: space[2] },
+  playerRow: { flexDirection: 'row', alignItems: 'center', gap: space[2], minHeight: 44 },
   dead: { opacity: 0.5 },
   name: { fontFamily: fonts.bodyBold },
   timeline: { gap: space[4] },

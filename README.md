@@ -1,6 +1,35 @@
 # Vampir Köylü
 
-Tek telefonda, elden ele oynanan bir sosyal çıkarım oyunu (Wolvesville / Werewolf benzeri). Expo + React Native + Expo Router.
+Tek telefonla, elden ele oynanan bir saklambaç ve suçlama oyunu (Werewolf / Wolvesville benzeri).
+Gece vampirler avlanır, gündüz köy aralarındaki vampirleri bulup asmaya çalışır. Türkçe ve İngilizce.
+
+## Nasıl oynanır
+
+**Amaç**
+
+- **Köy:** bütün vampirleri bulup asmak.
+- **Vampirler:** sayıca köylülere eşit ya da fazla olmak.
+- **Tarafsızlar:** kendi koşulunun peşindedir (ör. Deli asılmak ister).
+
+**Bir tur**
+
+1. **Kurulum.** Oyuncu adları oturma sırasıyla girilir, karakterler seçilir (sabit sayı, rastgele aralık ya da "Yok"; *Klasik Mod* hazır bir başlangıçtır), ayarlar yapılır.
+2. **Gece.** Telefon sırayla herkese gider. Adı yazan kişi telefonu alır, diğerleri bakmaz. Herkes rolünü görür; yeteneği olan hedefini seçer, olmayan kısa bir soruyu cevaplar. Böylece kimse kimseyi ekranda kalma süresinden tanıyamaz.
+3. **Sabah.** Telefon ortaya konur; gece kimin öldüğü açıklanır.
+4. **Tartışma.** Süre boyunca herkes şüphelerini konuşur. Süre uzatılabilir ya da erken bitirilebilir.
+5. **Oylama.** En çok oyu alan asılır; beraberlikte kimse asılmaz. Gizli oylamada telefon elden ele dolaşır, açık oylamada oy sayıları ortada girilir. Sonra yeni gece başlar.
+
+Son vampir ölünce köy, vampirler köylülere eşit olunca vampirler kazanır. Oyun sonunda herkesin rolü ve gece gece neler olduğu gösterilir. Uygulama kapansa da oyun kaldığı yerden devam eder.
+
+**Karakterler (15)**
+
+| Takım | Karakterler |
+|---|---|
+| Köy | Köylü, Kâhin, Şifacı, İntikamcı, Büyücü, Belediye Başkanı, Fedai, Gece Misafiri, Dedektif, Lanetli, Şaman |
+| Vampirler | Vampir, Yalnız Vampir |
+| Tarafsız | Deli, Rol Çalan |
+
+Her karakterin ne yaptığı uygulamada **Karakterler** bölümünde ve oyun sırasında ⓘ ile görülür. Kuralların özeti **Nasıl Oynanır** ekranında.
 
 ## Çalıştırma
 
@@ -10,120 +39,69 @@ npx expo start
 ```
 
 Telefonda **Expo Go** ile QR kodu okut (telefon ve bilgisayar aynı Wi-Fi'da olmalı; olmuyorsa `npx expo start --tunnel`).
-Değişiklikler görünmüyorsa önbelleği temizle: `npx expo start --clear`.
+Değişiklikler görünmüyorsa önbelleği temizle: `npx expo start -c`.
 
-## Testler
+## Komutlar
 
-Oyun kurallarının (karakterler, oylama, kazanma, kurulum, çeviriler) doğru çalıştığını kontrol eden birim testleri ve
-bütün ekranların gerçek oyun durumlarıyla hatasız açıldığını kontrol eden ekran testleri.
-
-```bash
-npm test             # tüm testleri bir kez çalıştırır
-npm run test:watch   # dosya değiştikçe testleri tekrar çalıştırır
-```
-
-Tek bir dosyayı ya da tek bir testi çalıştırmak için:
-
-```bash
-npx jest __tests__/roles-test.ts      # sadece bu dosya
-npx jest -t "Şifacı"                   # adında "Şifacı" geçen testler
-```
-
-| Dosya | Ne kontrol eder |
+| Komut | Ne yapar |
 |---|---|
-| `__tests__/roles-test.ts` | Her karakterin yetenekleri (Vampir, Şifacı, Büyücü, İntikamcı, Köylü) |
-| `__tests__/flow-test.ts` | İlk gece ayarı, gündüz oylaması, kazanma koşulları, ölenin rolünün açıklanması |
-| `__tests__/events-test.ts` | Oyun sonu özetindeki olay kaydı |
-| `__tests__/setup-test.ts` | Rol dağılımı (rastgele / sabit / karışık) ve kurulum hataları |
-| `__tests__/i18n-test.ts` | Her dilde tüm karakter ve yetenek metinlerinin eksiksiz olması |
-| `__tests__/portraits-test.ts` | Her karakterin portresinin var olması ve çizim kurallarına uyması |
-| `__tests__/avatars-test.ts` | Aynı oyunda oyunculara farklı avatar dağıtılması |
-| `__tests__/screens-test.tsx` | Bütün sayfalar, 15 karakterin gece sırası ve oyunun her aşaması render edilir; çökme ya da konsol hatası olmamalı |
+| `npm test` | Bütün testler (kurallar, metinler, portreler ve her ekranın hatasız açılması) |
+| `npx tsc --noEmit` | Tip kontrolü |
+| `npx expo lint` | Lint |
+| `npm run new-role -- <id> <village\|vampire\|neutral>` | Yeni karakter iskeleti |
+| `npm run portraits` / `npm run art` | SVG çizimleri koda gömer (`assets/` değişince) |
 
-Ortak test yardımcıları `test-utils/` içinde: `game.ts` rolleri sırayla dağıtarak (rastgelelik olmadan) oyun kurar,
-`render.tsx` bir ekranı uygulamanın sağlayıcılarıyla render eder ve konsol hatasında testi düşürür.
+Bir işi bitirmeden önce test, tip kontrolü ve lint temiz olmalı.
 
-Yeni bir karakter ekledikten sonra `npm test` çalıştır: eski kurallar bozulduysa ya da yeni karakterin çevirisi eksikse testler hata verir.
+## Proje yapısı
 
-## Kontroller
+| Klasör | İçerik |
+|---|---|
+| `src/app/` | Ekranlar (Expo Router): menü, kurulum, oyun, karakterler, nasıl oynanır, ayarlar |
+| `src/game/` | Oyun motoru: roller, kurallar, kurulum, kazanma. Arayüzden bağımsız ve testli |
+| `src/components/` | `ui` genel parçalar, `game` oyun ekranları, `role` / `player` / `setup` karakter ve oyuncu parçaları, `art` sahneler ve görseller |
+| `src/i18n/` | Metinler: `locales/tr.ts`, `locales/en.ts` (yapısı `types.ts`) |
+| `src/theme/` | Renk, yazı ve hareket değerleri; portreler ve çizimler (`*.generated.ts` elle düzenlenmez) |
+| `src/feedback/` | Müzik, ses efektleri, titreşim ve uygulama ayarları |
+| `src/store/` | Kurulum taslağı ve devam eden oyunun kaydı |
+| `assets/` | Portreler, sahneler, sesler, uygulama ikonu |
+| `design/puppet/` | Gölge Kukla tasarım kaynakları: portre kılavuzu, renk/yazı/hareket tabloları, ekran çizimleri |
+| `scripts/` | Karakter iskeleti, çizimleri ve sesleri üreten betikler |
+| `__tests__/` | Testler (yardımcılar `test-utils/` içinde) |
 
-```bash
-npx tsc --noEmit   # tip kontrolü
-npx expo lint      # lint
-```
+Kod kuralı: göreli import (`./`, `../`) yok; `@/…` (`src/`), `@assets/…`, `@test-utils/…` kısayolları kullanılır.
 
 ## Yeni karakter eklemek
 
 ```bash
-npm run new-role -- <id> <village|vampire|neutral>
-# örnek: npm run new-role -- hunter village
+npm run new-role -- hunter village
 ```
 
-Komut iskeleti kurar; sonra şunları doldur:
+Komut iskeleti kurar; sonra:
 
-1. `src/game/roles/<id>.ts` — kurallar (yetenekler, oy ağırlığı, kazanma koşulu…)
-2. `src/i18n/locales/tr.ts` ve `en.ts` — `TODO` metinleri (isim, açıklama, ⓘ detayı, yetenek metinleri)
-3. `assets/portraits/<id>.svg` ve `<id>-small.svg` — gölge kukla portresi (komut geçici olarak Köylü'yü kopyalar).
-   Kurallar: `design/puppet/PORTRE_KILAVUZU.md`. Çizim kaynağı `scripts/art/portraits.py`
-   (`python3 scripts/art/portraits.py assets/portraits`); SVG'ler değişince `npm run portraits`.
-   Sahne, an, amblem, avatar ve logo değişince `npm run art`
-4. `__tests__/role-<id>-test.ts` — kural testleri
-5. `npm test` — metinlerde `TODO` kaldıysa test başarısız olur
+1. `src/game/roles/<id>.ts`: kurallar (yetenekler, oy ağırlığı, kazanma koşulu…).
+2. `src/i18n/locales/tr.ts` ve `en.ts`: `TODO` metinleri. Doldurulmazsa testler hata verir.
+3. `assets/portraits/<id>.svg` ve `<id>-small.svg`: portre (komut geçici olarak Köylü'yü kopyalar). Kurallar `design/puppet/PORTRE_KILAVUZU.md`'de; sonra `npm run portraits`.
+4. `__tests__/role-<id>-test.ts`: kural testleri, ardından `npm test`.
 
-Kurulum ekranı, ansiklopedi, gece ekranı, oyun sonu özeti gibi yerler yeni karakteri kendiliğinden gösterir.
-Yeni bir **mekanik** gerekiyorsa (mevcut `kill` / `protect` / `protectAll` / `investigate` yetmiyorsa)
-`src/game/engine/effects.ts` içine tek bir efekt eklenir.
+Kurulum, karakterler, gece ve oyun sonu ekranları yeni karakteri kendiliğinden gösterir. Yeni bir mekanik gerekiyorsa `src/game/engine/effects.ts` içine bir efekt eklenir.
 
-## Import kuralı
+## Sesler ve görseller
 
-Göreli yol (`./`, `../`) kullanılmaz; her import tam yolu gösterir:
+- **Görseller** (portreler, sahneler, logo) projeye özel çizildi; kaynakları `design/puppet/` ve `scripts/art/` içinde.
+- **Sesler** kodla üretildi ya da telifsiz (CC0) kayıtlarla karıştırıldı. Kaynaklar ve yeniden üretme adımları: `assets/audio/LICENSES.md`.
 
-| Kısayol | Klasör |
-|---|---|
-| `@/…` | `src/…` |
-| `@assets/…` | `assets/…` (ör. sesler) |
-| `@test-utils/…` | `test-utils/…` (yalnızca testler) |
+## Bağımlılıklar
 
-`src/game` içindeki dosyalar birbirini modül yoluyla alır (`@/game/types`, `@/game/roles`); `@/game` toplu
-dosyası yalnızca oyun motorunun dışından kullanılır (döngüsel import olmasın diye).
-
-## Klasörler
-
-| Klasör | İçerik |
-|---|---|
-| `src/app/` | Ekranlar (Expo Router). `game.tsx` yalnızca oyun akışını yönetir |
-| `src/game/` | Oyun motoru: roller, kurallar, kurulum, olaylar (arayüzden bağımsız, testli) |
-| `src/components/ui/` | Genel yapı taşları: `AppText`, `Button`, `IconButton`, `Screen`, `ScreenHeader`, `SectionLabel`, `TextField`, `Chip`, `Stepper`, `SettingSwitch`, `SettingsGroup`, `BottomSheet`, `SortableGrid`, `ErrorBox`, `InfoBand`, `ActionBar`, `CountdownRing` |
-| `src/components/game/` | Oyun ekranları: `Handoff`, `NightTurn`, `IdleTurn`, `SpellChoice`, `TargetPicker`, `MorningReport`, `Discussion`, `SecretVote`, `OpenVote`, `Verdict`, `Revenge`, `GameOver` ve ortak parçaları |
-| `src/components/player/` | Oyuncu avatarı ve oyuncu ızgarası |
-| `src/components/role/` | Karakter kartı, madalyon, rol rozeti, takım etiketi |
-| `src/components/setup/` | Kurulum parçaları: karakter kartı (`RoleSlotCard`), aralık paneli (`RangeSheet`) |
-| `src/feedback/` | Müzik, ses efektleri, titreşim ve uygulama ayarları |
-| `src/components/art/` | Ana menü görseli, rastgele gece manzaraları, kukla perdesi ışığı (SVG) |
-| `src/components/icons/` | Lucide'da olmayan özel ikonlar (ör. yarasa) |
-| `src/i18n/` | Dil desteği: `types.ts` (metin yapısı), `locales/tr.ts`, `locales/en.ts` |
-| `src/store/` | Kurulum taslağı ve devam eden oyunun kaydı |
-| `src/navigation/` | Gezinme yardımcıları (geri, ana menü, oyunu / kurulumu aç); ana menü yığının dibinde kalır |
-| `src/theme/` | Tasarım token'ları, faz bağlamı, takım görselleri, portreler ve çizimler (`*.generated.ts` dosyaları betikle üretilir, elle düzenlenmez) |
-| `assets/portraits/` | Karakter portreleri (SVG, `#TEAM` = takım rengi yer tutucusu) |
-| `assets/art/` | Sahneler (menü, 6 gece, 3 gündüz), dramatik anlar, takım amblemleri, oyuncu avatarları, logo (SVG) |
-| `assets/brand/` | Uygulama ikonu, Android uyarlanabilir ikon, açılış ekranı |
-| `design/puppet/` | Gölge Kukla tasarım kaynakları: portre kılavuzu, renk/yazı/hareket tabloları, bileşen tablosu, 13 ekran çizimi ve ölçü notları (`screens/`) |
-| `src/hooks/` | Ortak hook'lar (ör. geri sayım) |
-
-## Bağımlılık politikası
-
-Dışarıdan yalnızca yaygın ve köklü kütüphaneler kullanılır; küçük şeyler projede yazılır.
+Yalnızca yaygın ve köklü kütüphaneler kullanılır; küçük işler projede yazılır. Paketler `npx expo install <paket>` ile eklenir.
 
 | Paket | Neden |
 |---|---|
-| `expo-*`, `react-native-*` | Expo'nun kendi modülleri ve Expo Router'ın zorunlu bağımlılıkları |
-| `react-native-svg` | SVG çizimler (madalyonlar, sahneler, geri sayım halkası) |
-| `@react-native-async-storage/async-storage` | Oyuncu listesi, ayarlar ve devam eden oyunun kaydı |
-| `@expo-google-fonts/*` | Cinzel, Karla, Pirata One fontları |
-| `lucide-react-native` | İkon seti |
-| `react-native-reanimated` | Hareket: kukla parçaları, faz geçişi, basma, giriş animasyonları (hareket azaltma ayarına uyar) |
-| `expo-audio` | Müzik ve ses efektleri (kodla üretilen ve CC0 kayıtlarla karıştırılan sesler, bkz. `assets/audio/LICENSES.md`; betikler `scripts/synth-audio.py`, `scripts/build-mixed-audio.py`) |
-| `jest`, `jest-expo`, `react-test-renderer` (geliştirme) | Birim ve ekran testleri |
-
-Yeni paket eklemeden önce: bu iş birkaç satırla yazılabiliyorsa yazılır. Paket gerekiyorsa `npx expo install <paket>` ile eklenir.
+| `expo-*`, `react-native-*` | Expo modülleri ve Expo Router |
+| `react-native-svg` | Portreler, sahneler, geri sayım halkası |
+| `react-native-reanimated` | Kukla ve sahne hareketleri, geçişler (hareket azaltma ayarına uyar) |
+| `expo-audio` | Müzik ve ses efektleri |
+| `@react-native-async-storage/async-storage` | Oyuncu listesi, ayarlar, devam eden oyun |
+| `@expo-google-fonts/*` | Cinzel ve Karla yazı tipleri |
+| `lucide-react-native` | Arayüz ikonları |
+| `jest`, `jest-expo`, `react-test-renderer` | Testler |

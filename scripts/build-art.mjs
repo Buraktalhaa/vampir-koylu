@@ -4,7 +4,7 @@
  *
  *   npm run art
  *
- * Sahneler, dramatik anlar, takım amblemleri, oyuncu avatarları ve logo metin olarak gömülür (SvgXml ile çizilir).
+ * Sahneler, dramatik anlar, takım amblemleri, oyuncu avatarları ve logo (siluet) metin olarak gömülür (SvgXml ile çizilir).
  * Yorumlar atılır; `#TEAM` yer tutucusu korunur. Çizimleri yeniden üretmek için: python3 scripts/art/<betik>.py
  */
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -90,7 +90,6 @@ const art = {
   moments: folder('moments'),
   emblems: folder('emblems'),
   avatars: Object.values(folder('avatars')),
-  brand: { logo: folder('brand').logo },
 };
 
 const entries = (obj, indent) =>
@@ -113,9 +112,6 @@ ${entries(art.emblems, '    ')}
   avatars: [
 ${art.avatars.map((v) => `    ${JSON.stringify(v)},`).join('\n')}
   ],
-  brand: {
-${entries(art.brand, '    ')}
-  },
 } as const;
 `,
 );

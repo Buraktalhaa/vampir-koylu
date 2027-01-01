@@ -9,14 +9,11 @@ import { SeerResult } from '@/components/game/SeerResult';
 import { SpellChoice } from '@/components/game/SpellChoice';
 import { TargetPicker } from '@/components/game/TargetPicker';
 import { teammateBadge } from '@/components/game/TeammateBadge';
-import type { PickerItem } from '@/components/player/PlayerPicker';
+import { nightTargetItems } from '@/components/game/nightTargets';
 import {
-  alivePlayers,
   availableNightAbilities,
   findPlayer,
   getRole,
-  getValidTargets,
-  isKnownTeammate,
   needsTarget,
   seemSameTeam,
   seenTeamOf,
@@ -44,7 +41,9 @@ type NightTurnProps = {
 export function NightTurn({ game, player, turnLabel, submissions, atReveal, onDone }: NightTurnProps) {
   const { t } = useLanguage();
   const abilities = availableNightAbilities(game, player);
-  const [chosen, setChosen] = useState<Ability | undefined>(abilities.length === 1 ? abilities[0] : undefined);
+  // Tek yetenek kaldıysa doğrudan hedef seçimine geçilir; hedefsiz yetenek (ör. Büyücü'nün kalkanı) ise seçim ekranında
+  // kendi düğmesiyle kullanılır (hedef ızgarası açılsa seçilebilecek kimse olmaz, gece kilitlenirdi).
+  const [chosen, setChosen] = useState<Ability | undefined>(abilities.length === 1 && needsTarget(abilities[0]) ? abilities[0] : undefined);
   // Araştırma yeteneği (Kâhin): sonuç hemen, yalnızca bu oyuncuya gösterilir.
   const [seen, setSeen] = useState<PlayerId>();
   // Karşılaştırma yeteneği (Dedektif): iki hedefin sonucu hemen gösterilir.
@@ -104,33 +103,7 @@ export function NightTurn({ game, player, turnLabel, submissions, atReveal, onDo
     );
   }
 
-  const valid = new Set(getValidTargets(game, player, chosen).map((p) => p.id));
-  const items: PickerItem[] = alivePlayers(game).map((p) => {
-    const teammate = isKnownTeammate(player, p);
-    // Takım oyunda (vampirler) arkadaşların bu geceki seçimi hedefin üstünde görünür.
-    const allyPicks = chosen.teamVote
-      ? submissions
-          .filter((s) => s.abilityId === chosen.id && s.targetId === p.id && isKnownTeammate(player, findPlayer(game, s.actorId)))
-          .map((s) => findPlayer(game, s.actorId).name)
-      : [];
-    let disabledReason: string | undefined;
-    if (!valid.has(p.id)) {
-      disabledReason = teammate
-        ? t.game.teammate
-        : p.id === player.id
-          ? t.game.selfUsed
-          : p.id === player.abilityState[chosen.id]?.lastTarget
-            ? t.game.protectedLastNight
-            : '—';
-    }
-    return {
-      player: p,
-      disabledReason,
-      badge: teammate ? teammateBadge : undefined,
-      count: allyPicks.length || undefined,
-      note: allyPicks.length ? t.game.pickedBy(allyPicks.join(', ')) : p.id === player.id ? t.game.self : undefined,
-    };
-  });
+  const items = nightTargetItems(game, player, chosen, submissions, t, teammateBadge);
 
   const abilityName = texts[chosen.id]?.name;
   return (

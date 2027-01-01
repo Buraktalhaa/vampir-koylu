@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
 
+import { useSvgId } from '@/hooks/useSvgId';
 import { AppText } from '@/components/ui/AppText';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { colors } from '@/theme/tokens';
@@ -22,6 +23,7 @@ function format(seconds: number): string {
 export function CountdownRing({ remaining, total, label, size = 230 }: Props) {
   const { language } = useLanguage();
   const reduced = useReducedMotion();
+  const gradient = useSvgId('ring-lamp');
   const stroke = 10;
   const r = (size - stroke) / 2;
   const circumference = 2 * Math.PI * r;
@@ -38,7 +40,7 @@ export function CountdownRing({ remaining, total, label, size = 230 }: Props) {
     <View style={[styles.wrap, { width: size, height: size }]}>
       <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
         <Defs>
-          <LinearGradient id="ring-lamp" x1="0" y1="0" x2="0" y2="1">
+          <LinearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
             <Stop offset="0" stopColor={colors.lamp.mid} />
             <Stop offset="1" stopColor={colors.lamp.core} />
           </LinearGradient>
@@ -48,7 +50,7 @@ export function CountdownRing({ remaining, total, label, size = 230 }: Props) {
           cx={size / 2}
           cy={size / 2}
           r={r}
-          stroke={warn ? colors.danger.fg : 'url(#ring-lamp)'}
+          stroke={warn ? colors.danger.fg : `url(#${gradient})`}
           strokeWidth={stroke}
           fill="none"
           strokeLinecap="round"

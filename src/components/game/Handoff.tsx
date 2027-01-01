@@ -6,11 +6,10 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Scene } from '@/components/art/Scene';
 import { AppText } from '@/components/ui/AppText';
-import { playSound } from '@/feedback/audio';
 import { usePressScale } from '@/hooks/usePressScale';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { PhaseProvider } from '@/theme/PhaseContext';
-import { colors, phases, radius, space } from '@/theme/tokens';
+import { colors, column, phases, radius, space } from '@/theme/tokens';
 
 /** Devir ekranı açıldıktan sonra dokunuşların kabul edilmeye başladığı süre. */
 const HANDOFF_ARM_MS = 600;
@@ -51,14 +50,7 @@ export function Handoff({ name, index, total, onReveal }: { name: string; index:
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={t.game.tapToRevealName(name)}
-            onPress={
-              armed
-                ? () => {
-                    playSound('door');
-                    onReveal();
-                  }
-                : undefined
-            }
+            onPress={armed ? onReveal : undefined}
             onPressIn={press.onPressIn}
             onPressOut={press.onPressOut}
             style={styles.button}
@@ -80,7 +72,7 @@ export function Handoff({ name, index, total, onReveal }: { name: string; index:
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bgHandoff, paddingHorizontal: space[5], alignItems: 'center' },
   flex: { flex: 1 },
-  top: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: space[2] },
+  top: { ...column, flexDirection: 'row', alignItems: 'center', gap: space[2] },
   name: { marginTop: space[14] + space[10], alignItems: 'center', gap: space[1] },
   nameText: {
     fontSize: 44,

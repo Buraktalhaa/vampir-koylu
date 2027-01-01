@@ -20,32 +20,7 @@ def add(buf, start, samples, gain=1.0):
             break
         buf[j] += v * gain
 
-def env_adsr(n, a, d, s, r):
-    out = []
-    A, D, R = int(a * SR), int(d * SR), int(r * SR)
-    S = max(0, n - A - D - R)
-    for i in range(n):
-        if i < A: e = i / max(1, A)
-        elif i < A + D: e = 1 - (1 - s) * (i - A) / max(1, D)
-        elif i < A + D + S: e = s
-        else: e = s * max(0.0, 1 - (i - A - D - S) / max(1, R))
-        out.append(e)
-    return out
 
-def pad(freqs, dur, gain=0.18):
-    """Yumuşak pad: her nota için hafif kaydırılmış 3 sinüs + 2. harmonik, yavaş giriş/çıkış."""
-    n = int(dur * SR)
-    env = env_adsr(n, dur * 0.35, dur * 0.2, 0.8, dur * 0.4)
-    out = [0.0] * n
-    for f in freqs:
-        for det in (-0.004, 0.0, 0.004):
-            w = 2 * math.pi * f * (1 + det) / SR
-            w2 = 2 * w
-            ph = random.random() * 6.28
-            for i in range(n):
-                out[i] += (math.sin(ph + w * i) + 0.25 * math.sin(ph + w2 * i)) * env[i]
-    k = gain / (len(freqs) * 3)
-    return [v * k for v in out]
 
 def pluck(f, dur=1.2, gain=0.3, bright=6):
     """Klavsen/arp benzeri: harmonikler hızla söner."""
@@ -172,38 +147,7 @@ def glass(f, dur, gain=0.05):
         out.append((math.sin(ph) + 0.3 * math.sin(2.01 * ph)) * env * gain)
     return out
 
-def thump(dur=0.5, gain=0.4):
-    """Uzaktan gelen boğuk vuruş (kalp atışı gibi): alçak, yumuşak, kısa."""
-    n = int(dur * SR)
-    out = []
-    ph = 0.0
-    for i in range(n):
-        t = i / SR
-        f = 55 + 40 * math.exp(-t * 25)
-        ph += 2 * math.pi * f / SR
-        out.append((math.sin(ph) + 0.4 * math.sin(2 * ph)) * math.exp(-t * 9) * gain)
-    return out
 
-def glass_break(gain=0.35, seed=4):
-    """Cam kırılması: tiz gürültü patlaması + düşen şıngırtılar."""
-    rnd = random.Random(seed)
-    n = int(1.6 * SR)
-    out = [0.0] * n
-    hp_prev = 0.0
-    for i in range(int(0.12 * SR)):
-        x = rnd.random() * 2 - 1
-        h = x - hp_prev  # kaba yüksek geçiren
-        hp_prev = x
-        out[i] += h * math.exp(-i / SR * 30) * 0.8
-    for _ in range(14):
-        t0 = rnd.uniform(0.0, 0.9)
-        f = rnd.uniform(2500, 7000)
-        d = rnd.uniform(4, 12)
-        w = 2 * math.pi * f / SR
-        i0 = int(t0 * SR)
-        for i in range(i0, min(n, i0 + int(0.5 * SR))):
-            out[i] += math.sin(w * (i - i0)) * math.exp(-(i - i0) / SR * d) * 0.25
-    return [v * gain for v in out]
 
 # --- Kayıt karıştırma ---
 
@@ -259,4 +203,34 @@ def gusts(dur, seed, low=0.08, high=1.0, min_step=3.0, max_step=9.0):
         k = (x - t0) / (t1 - t0)
         k = k * k * (3 - 2 * k)
         out.append(v0 + (v1 - v0) * k)
+    return out
+
+def loudest(xs, sec):
+    """Kaydın en canlı `sec` saniyelik bölümünün başlangıcı (saniye): döngüye en dolu kısım alınsın."""
+    per = [math.sqrt(sum(v * v for v in xs[i:i + SR]) / SR) for i in range(0, max(1, len(xs) - SR), SR)]
+    n = max(1, int(sec))
+    if len(per) <= n:
+        return 0.0
+    return float(max(range(len(per) - n + 1), key=lambda i: sum(per[i:i + n])))
+
+def loop_bed(xs, start, length, total, gain, fade=1.5):
+    """Kaydın bir bölümünü `total` saniye boyunca üst üste binen geçişlerle tekrarlar (kesintisiz zemin sesi)."""
+    piece = cut(xs, start, start + length, fade)
+    out = [0.0] * int(total * SR)
+    t = 0.0
+    while t < total:
+        add(out, t, piece, gain)
+        t += length - fade
+    return out
+
+def hum(f, dur, gain=0.2, attack=0.35, release=0.6, vibrato=0.004):
+    """Mırıldanma / alçak koro: yumuşak giriş-çıkış, hafif titreşim, birkaç sönük harmonik."""
+    n = int(dur * SR)
+    out = []
+    ph = 0.0
+    for i in range(n):
+        t = i / SR
+        env = min(1.0, t / attack, max(0.0, (dur - t) / release))
+        ph += 2 * math.pi * f * (1 + vibrato * math.sin(2 * math.pi * 5.0 * t)) / SR
+        out.append((math.sin(ph) + 0.35 * math.sin(2 * ph) + 0.12 * math.sin(3 * ph)) * env * gain)
     return out

@@ -3,9 +3,9 @@ import { ChevronLeft, ChevronRight, Crosshair, DoorOpen, Eye, GitCompare, HeartP
 import { useRef, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { goBack } from '@/navigation/routes';
+import { Fade } from '@/components/art/Fade';
 import { PuppetLight } from '@/components/art/PuppetLight';
 import type { Icon } from '@/components/icons/types';
 import { RoleFigure } from '@/components/role/RoleFigure';
@@ -20,7 +20,7 @@ import { abilityTags } from '@/i18n/abilityTags';
 import { useLanguage } from '@/i18n/LanguageProvider';
 import { specialTraits, winCondition } from '@/i18n/roleTraits';
 import { PhaseProvider } from '@/theme/PhaseContext';
-import { colors, fonts, gutter, phases, puppet, radius, space } from '@/theme/tokens';
+import { colors, column, fonts, gutter, phases, puppet, radius, space } from '@/theme/tokens';
 
 const EFFECT_ICON: Record<EffectKind, Icon> = {
   protect: Shield,
@@ -106,15 +106,7 @@ function RolePage({ roleId, width, active, topInset }: { roleId: RoleId; width: 
       <View style={[styles.hero, { height: HERO + topInset, paddingTop: topInset }]}>
         <PuppetLight backdrop="lamp" />
         <RoleFigure roleId={roleId} width={240} animated={active} framed={false} />
-        <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10" pointerEvents="none">
-          <Defs>
-            <LinearGradient id="hero-fade" x1="0" y1="0" x2="0" y2="1">
-              <Stop offset="0.78" stopColor={phases.day.bg} stopOpacity={0} />
-              <Stop offset="1" stopColor={phases.day.bg} stopOpacity={1} />
-            </LinearGradient>
-          </Defs>
-          <Rect width="10" height="10" fill="url(#hero-fade)" />
-        </Svg>
+        <Fade color={phases.day.bg} from={0.78} />
       </View>
 
       <View style={styles.body}>
@@ -207,7 +199,7 @@ const styles = StyleSheet.create({
   flex1: { flex: 1 },
   page: { paddingBottom: space[14] },
   hero: { justifyContent: 'flex-end', alignItems: 'center', overflow: 'hidden' },
-  body: { paddingHorizontal: gutter, gap: space[4], marginTop: -space[6] },
+  body: { ...column, paddingHorizontal: gutter, gap: space[4], marginTop: -space[6] },
   nameRow: { flexDirection: 'row', alignItems: 'flex-end', gap: space[3] },
   otherName: { fontFamily: fonts.bodyItalic, fontSize: 15 },
   lead: { fontSize: 17, lineHeight: 25 },

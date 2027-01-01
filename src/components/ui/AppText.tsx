@@ -13,11 +13,5 @@ export function AppText({ variant = 'body', color = colors.text1, style, ...rest
   const isDisplay = base.fontFamily === fonts.display;
   const fontFamily = isDisplay && PixelRatio.getFontScale() > DISPLAY_FALLBACK_SCALE ? fonts.bodyBold : base.fontFamily;
 
-  return (
-    <Text
-      maxFontSizeMultiplier={MAX_FONT_SCALE}
-      style={[base, { fontFamily, color }, style]}
-      {...rest}
-    />
-  );
+  return <Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[base, { fontFamily, color }, style]} {...rest} />;
 }

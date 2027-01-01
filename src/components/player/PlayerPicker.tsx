@@ -8,6 +8,8 @@ import { colors, fonts, phases, radius, space } from '@/theme/tokens';
 
 export type PickerItem = {
   player: Player;
+  /** Ölü oyuncu seçilebilir (ör. Şaman'ın diriltmesi); ölü görünümü korunur. */
+  pickDead?: boolean;
   /** Seçilemezse nedeni (hücrede görünür). */
   disabledReason?: string;
   /** İsmin altında bilgi notu (ör. "Selin'in seçimi", "Sen"). */
@@ -41,16 +43,17 @@ export function PlayerPicker({ items, selectedId, selectedIds, onSelect, phase, 
   const avatar = cols >= 4 ? 52 : 64;
   return (
     <View style={styles.grid}>
-      {items.map(({ player, disabledReason, note, count, badge, trailing }) => {
+      {items.map(({ player, disabledReason, note, count, badge, trailing, pickDead }) => {
         const order = selectedIds?.indexOf(player.id) ?? -1;
         const selected = player.id === selectedId || order >= 0;
         const dead = !player.alive;
-        const disabled = !!disabledReason || dead || !onSelect;
+        const disabled = !!disabledReason || (dead && !pickDead) || !onSelect;
         return (
           <View key={player.id} style={[styles.cell, { width: `${100 / cols}%` }]}>
             <Pressable
               accessibilityRole={onSelect ? 'radio' : undefined}
-              accessibilityState={{ selected, disabled }}
+              aria-checked={selected}
+              aria-disabled={disabled}
               accessibilityLabel={[player.name, disabledReason, note].filter(Boolean).join(', ')}
               disabled={disabled}
               onPress={() => onSelect?.(player.id)}

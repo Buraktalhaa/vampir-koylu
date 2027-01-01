@@ -1,8 +1,8 @@
 import { Vote } from 'lucide-react-native';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { Fade } from '@/components/art/Fade';
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
 import { PlayerAvatar } from '@/components/player/PlayerAvatar';
@@ -87,17 +87,7 @@ export function OpenVote({ game, onDone }: { game: GameState; onDone: (counts: R
 
 /** Önde olan satırda soldan sızan kandil ışığı. */
 function LeaderGlow() {
-  return (
-    <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 10 10">
-      <Defs>
-        <LinearGradient id="vote-leader" x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0" stopColor={colors.lamp.mid} stopOpacity={0.28} />
-          <Stop offset="0.7" stopColor={colors.lamp.mid} stopOpacity={0} />
-        </LinearGradient>
-      </Defs>
-      <Rect width="10" height="10" fill="url(#vote-leader)" />
-    </Svg>
-  );
+  return <Fade color={colors.lamp.mid} direction="right" from={0} to={0.7} opacity={[0.28, 0]} />;
 }
 
 const styles = StyleSheet.create({
