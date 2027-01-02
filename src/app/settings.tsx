@@ -1,5 +1,5 @@
-import { Check } from 'lucide-react-native';
-import { Pressable, StyleSheet } from 'react-native';
+import { Check, ExternalLink } from 'lucide-react-native';
+import { Linking, Pressable, StyleSheet } from 'react-native';
 
 import { goBack } from '@/navigation/routes';
 import { AppText } from '@/components/ui/AppText';
@@ -14,6 +14,24 @@ import { useLanguage } from '@/i18n/LanguageProvider';
 import { colors, DEFAULT_PHASE, phases, radius, space, touch } from '@/theme/tokens';
 
 const accent = phases[DEFAULT_PHASE];
+
+/** Mağazadaki destek ve gizlilik sayfaları (GitHub Pages, iki dilli). Apple 5.1.1: gizlilik politikası uygulamadan da açılmalı. */
+const SUPPORT_URL = 'https://buraktalhaa.github.io/vampir-koylu/';
+const PRIVACY_URL = 'https://buraktalhaa.github.io/vampir-koylu/privacy/';
+
+function LinkRow({ label, url }: { label: string; url: string }) {
+  return (
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={label}
+      onPress={() => Linking.openURL(url).catch(() => {})}
+      style={({ pressed }) => [styles.link, pressed && styles.linkPressed]}
+    >
+      <AppText>{label}</AppText>
+      <ExternalLink size={18} color={colors.text2} />
+    </Pressable>
+  );
+}
 
 export default function Settings() {
   const { t, language, setLanguage } = useLanguage();
@@ -62,6 +80,12 @@ export default function Settings() {
           onChange={(vibration) => update({ vibration })}
         />
       </SettingsGroup>
+
+      <SectionLabel style={styles.section}>{t.appSettings.aboutSection}</SectionLabel>
+      <SettingsGroup>
+        <LinkRow label={t.appSettings.privacy} url={PRIVACY_URL} />
+        <LinkRow label={t.appSettings.support} url={SUPPORT_URL} />
+      </SettingsGroup>
     </Screen>
   );
 }
@@ -80,4 +104,12 @@ const styles = StyleSheet.create({
   },
   optionSelected: { borderWidth: 2, borderColor: accent.accent, backgroundColor: accent.selectBg },
   section: { marginTop: space[3] },
+  link: {
+    minHeight: touch.button,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: space[4],
+  },
+  linkPressed: { backgroundColor: 'rgba(224, 138, 60, 0.12)' },
 });

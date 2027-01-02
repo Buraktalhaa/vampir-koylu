@@ -212,6 +212,9 @@ export const en: Translation = {
     music: { label: 'Music', hint: 'Background music in the menu, at night and during the day.' },
     sounds: { label: 'Sound effects', hint: 'Short effects such as the sound when voting starts.' },
     vibration: { label: 'Vibration', hint: 'A light buzz when time is up and when dragging players.' },
+    aboutSection: 'About',
+    privacy: 'Privacy policy',
+    support: 'Support & contact',
   },
   encyclopedia: {
     title: 'Characters',

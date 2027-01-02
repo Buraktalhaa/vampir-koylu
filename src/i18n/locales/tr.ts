@@ -212,6 +212,9 @@ export const tr: Translation = {
     music: { label: 'Müzik', hint: 'Menüde, gece ve gündüz çalan arka plan müziği.' },
     sounds: { label: 'Ses efektleri', hint: 'Oylama başlarken çalan ses gibi kısa efektler.' },
     vibration: { label: 'Titreşim', hint: 'Süre dolunca ve oyuncu sürüklerken hafif titreşim.' },
+    aboutSection: 'Hakkında',
+    privacy: 'Gizlilik politikası',
+    support: 'Destek ve iletişim',
   },
   encyclopedia: {
     title: 'Karakterler',
