@@ -421,7 +421,8 @@ export const en: Translation = {
     hanged: (name) => `${name} was hanged`,
     nobodyHanged: 'Tie, nobody was hanged.',
     continue: 'Continue',
-    wins: (team) => `${team} win!`,
+    // "Vampires win!" (çoğul) · "Village wins!" / "Neutral wins!" (tekil)
+    wins: (team) => `${team} ${team.endsWith('s') ? 'win' : 'wins'}!`,
     newGame: 'New Game',
     mainMenu: 'Menu',
     dead: 'Dead',

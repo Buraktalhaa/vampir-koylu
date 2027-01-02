@@ -45,12 +45,21 @@ export function RoleSlotCard({ roleId, slot, onChange, players, limit, full, err
     else onChange(full && isNone ? 0 : Math.min(cap, Math.max(1, range?.min ?? 1)));
   };
 
+  const nameWords = t.roles[roleId].name.split(' ');
+
   return (
     <View style={[styles.card, { borderColor: error ? colors.danger.fg : colors.line }]}>
       <View style={[styles.head, isNone && styles.faded]}>
         <RolePortrait roleId={roleId} size={44} />
-        <AppText variant="h3" numberOfLines={2} style={styles.name}>
-          {t.roles[roleId].name}
+        {/* Her kelime kendi satırında; sığmazsa yazı küçülür. (iOS dar kutuda kelimeyi ortadan bölüyordu: "VILLA/GER".) */}
+        <AppText
+          variant="h3"
+          numberOfLines={nameWords.length}
+          adjustsFontSizeToFit
+          minimumFontScale={0.6}
+          style={styles.name}
+        >
+          {nameWords.join('\n')}
         </AppText>
         <Pressable
           accessibilityRole="button"
