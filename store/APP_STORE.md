@@ -141,7 +141,7 @@ Vampirler ve Köylüler (shown as "Vampir Köylü" on the home screen) is an off
 
 To test:
 1. Tap "Yeni Oyun" (New Game). The language can be switched to English with the TR/EN button on the main menu.
-2. Enter 5 or more player names and tap Continue, keep "Klasik Mod" (Classic Mode), Continue, then "Start Game".
+2. Enter at least 3 player names (5 or more recommended) and tap "Devam" (Continue), keep "Klasik Mod" (Classic Mode), "Devam", then "Oyunu Başlat" (Start Game).
 3. At night the phone is passed to the player named on screen. Follow the prompts to see the role, pick a target and confirm.
 4. In the morning the result is shown, then a discussion timer and a vote follow. The game ends when one team wins.
 
