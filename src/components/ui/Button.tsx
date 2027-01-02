@@ -1,6 +1,8 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+import { FillSvg } from '@/components/art/FillSvg';
 
 import { useSvgId } from '@/hooks/useSvgId';
 import type { Icon as IconComponent } from '@/components/icons/types';
@@ -105,7 +107,7 @@ export function Button({ label, sublabel, onPress, variant = 'primary', phase: p
 function LampFill() {
   const id = useSvgId('lamp-fill');
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10">
+    <FillSvg viewBox="0 0 10 10">
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
           <Stop offset="0" stopColor={colors.lamp.core} />
@@ -113,7 +115,7 @@ function LampFill() {
         </LinearGradient>
       </Defs>
       <Rect width="10" height="10" fill={`url(#${id})`} />
-    </Svg>
+    </FillSvg>
   );
 }
 

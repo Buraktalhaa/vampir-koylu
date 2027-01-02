@@ -40,7 +40,10 @@ export default function RootLayout() {
             headerShown: false,
             contentStyle: { backgroundColor: colors.bg1 },
           }}
-        />
+        >
+          {/* iOS'ta kenardan kaydırma oyunu yarıda bırakmasın (Android geri tuşu gibi çıkış menüden onaylı yapılır). */}
+          <Stack.Screen name="game" options={{ gestureEnabled: false }} />
+        </Stack>
         </GameProvider>
         </AppSettingsProvider>
       </LanguageProvider>

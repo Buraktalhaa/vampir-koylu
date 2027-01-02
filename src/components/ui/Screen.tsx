@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
   Easing,
@@ -11,8 +11,9 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 
+import { FillSvg } from '@/components/art/FillSvg';
 import { useSvgId } from '@/hooks/useSvgId';
 import type { Phase } from '@/game/types';
 import { PhaseProvider } from '@/theme/PhaseContext';
@@ -39,15 +40,23 @@ export function Screen({ title, children, footer, phase = DEFAULT_PHASE, backdro
     <PhaseProvider value={phase}>
     <SafeAreaView style={[styles.root, { backgroundColor: phases[phase].bg }]}>
       {backdrop ?? <PhaseLayer phase={phase} />}
-      <ScrollView contentContainerStyle={styles.content} scrollEnabled={scrollEnabled}>
-        {title ? <AppText variant="h1">{title}</AppText> : null}
-        {children}
-      </ScrollView>
-      {footer ? (
-        <View style={[styles.footer, footerSurface && { backgroundColor: phases[phase].surface, borderTopColor: phases[phase].border, borderTopWidth: 2, paddingTop: space[4] }]}>
-          <View style={styles.footerInner}>{footer}</View>
-        </View>
-      ) : null}
+      {/* Klavye açılınca alt çubuk klavyenin üstüne çıkar; kaydırınca klavye kapanır, açıkken butonlara tek dokunuş yeter. */}
+      <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          scrollEnabled={scrollEnabled}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+        >
+          {title ? <AppText variant="h1">{title}</AppText> : null}
+          {children}
+        </ScrollView>
+        {footer ? (
+          <View style={[styles.footer, footerSurface && { backgroundColor: phases[phase].surface, borderTopColor: phases[phase].border, borderTopWidth: 2, paddingTop: space[4] }]}>
+            <View style={styles.footerInner}>{footer}</View>
+          </View>
+        ) : null}
+      </KeyboardAvoidingView>
     </SafeAreaView>
     </PhaseProvider>
   );
@@ -101,7 +110,7 @@ export function PhaseBackdrop({ phase }: { phase: Phase }) {
   const light = useSvgId(`light-${phase}`);
   const soot = useSvgId('soot');
   return (
-    <Svg style={[StyleSheet.absoluteFill, { backgroundColor: bg }]} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 100 100">
+    <FillSvg style={{ backgroundColor: bg }} viewBox="0 0 100 100">
       <Defs>
         <RadialGradient id={light} cx="50" cy="-8" rx="95" ry="70" gradientUnits="userSpaceOnUse">
           <Stop offset="0" stopColor={glow} stopOpacity={0.75} />
@@ -115,7 +124,7 @@ export function PhaseBackdrop({ phase }: { phase: Phase }) {
       </Defs>
       <Rect width="100" height="100" fill={`url(#${light})`} />
       <Rect width="100" height="100" fill={`url(#${soot})`} />
-    </Svg>
+    </FillSvg>
   );
 }
 

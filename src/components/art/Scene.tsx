@@ -18,6 +18,16 @@ type Props = {
 const MAX_ASPECT = 0.62;
 const EDGE = 96;
 
+/**
+ * Sahnede art-y noktasının (sahnenin kendi 390×844 koordinatında) ekrandaki y'si: Scene ile aynı hesap
+ * (en/boy sınırlı sahne, alttan hizalı "slice"). Kutunun boyutu verilir.
+ */
+export function sceneY(artY: number, width: number, height: number, art: readonly number[] = [390, 844]): number {
+  const stage = Math.min(width, height * MAX_ASPECT);
+  const scale = Math.max(stage / art[0], height / art[1]);
+  return height - (art[1] - artY) * scale;
+}
+
 /** Tam ekran gölge kukla sahnesi (alttan hizalı, kenarlardan kırpılır); dokunmaları engellemez. */
 export function Scene({ id, style, animated = true }: Props) {
   const [scene] = useState<SceneId>(() => (id === 'night' ? randomOf(NIGHT_SCENES) : id === 'day' ? randomOf(DAY_SCENES) : id));

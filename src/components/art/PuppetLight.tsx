@@ -1,5 +1,6 @@
-import { StyleSheet } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
+
+import { FillSvg } from '@/components/art/FillSvg';
 
 import { useSvgId } from '@/hooks/useSvgId';
 import { type Backdrop, puppet } from '@/theme/tokens';
@@ -12,7 +13,7 @@ import { type Backdrop, puppet } from '@/theme/tokens';
 export function PuppetLight({ backdrop = 'lamp' }: { backdrop?: Backdrop }) {
   const id = useSvgId(`puppet-${backdrop}`);
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none">
+    <FillSvg>
       <Defs>
         <RadialGradient id={id} cx="50%" cy="40%" r="62%">
           {puppet.backdrop[backdrop].map(([color, offset]) => (
@@ -21,6 +22,6 @@ export function PuppetLight({ backdrop = 'lamp' }: { backdrop?: Backdrop }) {
         </RadialGradient>
       </Defs>
       <Rect width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
+    </FillSvg>
   );
 }

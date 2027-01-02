@@ -37,7 +37,11 @@ export default function PlayersStep() {
 
   const addName = () => {
     const name = input.trim();
-    if (!name) return;
+    if (!name) {
+      // Boş kutuda "Bitti": klavyeyi kapat (aksi hâlde klavye açık kalır).
+      inputRef.current?.blur();
+      return;
+    }
     if (names.some((n) => sameName(n, name))) {
       setDuplicate(true);
       return;

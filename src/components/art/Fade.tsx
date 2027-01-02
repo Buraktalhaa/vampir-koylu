@@ -1,5 +1,6 @@
-import { StyleSheet } from 'react-native';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+
+import { FillSvg } from '@/components/art/FillSvg';
 
 import { useSvgId } from '@/hooks/useSvgId';
 
@@ -20,7 +21,7 @@ export function Fade({ color, direction = 'down', from = 0.7, to = 1, opacity = 
   const id = useSvgId('fade');
   const [x2, y2] = direction === 'down' ? ['0', '1'] : ['1', '0'];
   return (
-    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" preserveAspectRatio="none" viewBox="0 0 10 10" pointerEvents="none">
+    <FillSvg viewBox="0 0 10 10">
       <Defs>
         <LinearGradient id={id} x1="0" y1="0" x2={x2} y2={y2}>
           <Stop offset={from} stopColor={color} stopOpacity={opacity[0]} />
@@ -28,6 +29,6 @@ export function Fade({ color, direction = 'down', from = 0.7, to = 1, opacity = 
         </LinearGradient>
       </Defs>
       <Rect width="10" height="10" fill={`url(#${id})`} />
-    </Svg>
+    </FillSvg>
   );
 }
