@@ -26,7 +26,7 @@ App Store Connect'e girilecek her şey. Karakter sınırları parantez içinde.
 Arkadaşlarınla tek telefonu elden ele dolaştır. Gece vampirler avlanır, gündüz köy suçluyu arar. İnternet, hesap ve reklam yok.
 
 **Anahtar kelimeler (100):**
-`vampir,köylü,kurt adam,parti,arkadaş,grup,gizli rol,dedektif,tahmin,blöf,mafya,çevrimdışı,kutu oyunu`
+`vampir,köylü,kurt adam,parti,arkadaş,gizli rol,dedektif,tahmin,blöf,elden ele,çevrimdışı,kutu oyunu`
 
 (Virgülden sonra boşluk bırakma; boşluk da 100 karaktere sayılır.)
 
@@ -69,7 +69,7 @@ NASIL OYNANIR
 Pass one phone around your group. At night the vampires hunt, by day the village hunts them. No internet, no account, no ads.
 
 **Keywords (100):**
-`vampire,villager,werewolf,mafia,party game,friends,hidden role,social deduction,bluff,offline,group`
+`vampire,villager,werewolf,pass and play,party game,hidden role,social deduction,bluff,offline,group`
 
 **Description (4000):**
 

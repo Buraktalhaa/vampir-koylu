@@ -47,6 +47,9 @@ export type Translation = {
     music: { label: string; hint: string };
     sounds: { label: string; hint: string };
     vibration: { label: string; hint: string };
+    aboutSection: string;
+    privacy: string;
+    support: string;
   };
   encyclopedia: {
     title: string;
